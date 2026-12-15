@@ -1,7 +1,20 @@
+using AttendanceMonitoring.AcademicStructure;
+using AttendanceMonitoring.Api.Database;
+using AttendanceMonitoring.Attendance;
+using AttendanceMonitoring.IdentityAccess;
+
 var builder = WebApplication.CreateBuilder(args);
 
 const string FrontendCorsPolicy = "Frontend";
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+var connectionString = builder.Configuration.GetConnectionString("AttendanceDb")
+    ?? throw new InvalidOperationException(
+        "Connection string 'AttendanceDb' is missing. Set it with dotnet user-secrets (see README).");
+
+// One schema per data-owning module (ADR02). Analytics & Reporting owns no tables.
+builder.Services.AddIdentityAccessModule(connectionString);
+builder.Services.AddAcademicStructureModule(connectionString);
+builder.Services.AddAttendanceModule(connectionString);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -15,6 +28,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    await DevelopmentDatabase.MigrateAndSeedAsync(app, connectionString);
 }
 
 app.UseCors(FrontendCorsPolicy);

@@ -21,7 +21,25 @@ Module references are one-way (no cycles): Academic Structure ← Identity & Acc
 
 - .NET SDK 10.0.301 (pinned in `global.json`)
 - Node.js 24 and npm 11
-- PostgreSQL 18 (needed from the database step onwards)
+- PostgreSQL 18 running locally on port 5432 (no Docker in the PoC)
+
+## Database setup (once)
+
+The PoC uses one PostgreSQL database, `attendance_poc`, with one schema per data-owning module (ADR02, Figure 9): `identity`, `academic` and `attendance`. Analytics & Reporting owns no tables.
+
+1. Store the connection string in user-secrets (kept outside the repository). Replace `YOUR_PASSWORD` with your local postgres password:
+
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:AttendanceDb" "Host=localhost;Port=5432;Database=attendance_poc;Username=postgres;Password=YOUR_PASSWORD" --project backend/AttendanceMonitoring.Api
+   ```
+
+2. Start the API once (see below). In Development it creates the database if needed, applies each module's migrations and loads the seed data in `backend/AttendanceMonitoring.Api/Database/seed-development.sql` (1 module, 6 weekly sessions, 3 students, 1 tutor). The seed can be run again safely.
+
+To add a migration later, run `dotnet tool restore` once, then (example for the Attendance module):
+
+```powershell
+dotnet ef migrations add <Name> --project backend/Modules/AttendanceMonitoring.Attendance --startup-project backend/AttendanceMonitoring.Api --context AttendanceDbContext --output-dir Data/Migrations
+```
 
 ## Run
 
@@ -48,6 +66,8 @@ Stop either one with `Ctrl+C` in its terminal.
 ```powershell
 dotnet test AttendanceMonitoring.slnx
 ```
+
+The database tests check the Figure 9 constraints (one entry per student per session, allowed statuses, default NotRecorded, extra steps 1 to 4) inside transactions that are rolled back.
 
 ## Configuration
 
