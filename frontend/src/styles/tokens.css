@@ -1,0 +1,44 @@
+/* Design tokens from the Figma file (variables and text styles). Every colour, font and size lives here. */
+:root {
+  --color-navy: #262626;
+  --color-primary: #262626;
+  --color-bg: #f6f3ee;
+  --color-surface: #ffffff;
+  --color-border: #d8d1c6;
+  --color-text: #1f1f1f;
+  --color-text-muted: #57534e;
+  --color-on-dark: #ffffff;
+  --color-accent: #c2410c;
+  --color-accent-bright: #f26b3a;
+  --color-accent-tint: #fff1e8;
+  --color-success: #1e6b3a;
+  --color-danger: #b3261e;
+  --color-info-bg: #f1ede6;
+  --color-neutral-bg: #ece8e1;
+  --color-focus: #ffbf47;
+  --color-status-present: #1e7a4a;
+  --color-status-late: #9a6700;
+  --color-status-authorised: #4338ca;
+  --color-status-absent: #b91c1c;
+  --color-status-in-progress: #0f766e;
+  --color-status-not-recorded: #57534e;
+
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Text styles: size / line height / weight */
+  --text-heading-xl: 700 32px/40px var(--font-family);
+  --text-heading-l: 700 24px/32px var(--font-family);
+  --text-heading-m: 600 18px/26px var(--font-family);
+  --text-body: 400 16px/24px var(--font-family);
+  --text-body-small: 400 14px/20px var(--font-family);
+  --text-label: 600 16px/24px var(--font-family);
+  --text-caption: 500 13px/18px var(--font-family);
+  --text-stat-large: 700 44px/52px var(--font-family);
+
+  --radius-button: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --radius-pill: 999px;
+
+  --desktop-min: 768px;
+}
