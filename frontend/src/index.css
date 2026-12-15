@@ -1,28 +1,4 @@
 body {
-  margin: 0;
   font-family: system-ui, sans-serif;
-  line-height: 1.5;
-}
-
-main {
-  max-width: 48rem;
-  padding: 2rem;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-
-caption {
-  text-align: left;
-  font-weight: 600;
-  padding-bottom: 0.5rem;
-}
-
-th,
-td {
-  text-align: left;
-  padding: 0.5rem;
-  border-bottom: 1px solid #767676;
+  margin: 1rem;
 }

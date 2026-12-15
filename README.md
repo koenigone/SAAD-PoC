@@ -15,13 +15,14 @@ Proof of concept for the Attendance Monitoring System designed in my Software Ar
 | `frontend` | React + TypeScript single-page app (Vite) |
 | `tests/AttendanceMonitoring.Tests` | xUnit tests (k6 and Playwright tests are added later under `tests/`) |
 
-Module references are one-way (no cycles): Academic Structure ← Identity & Access ← Attendance ← Analytics & Reporting. The API references all four modules and the Worker references Attendance and Academic Structure.
+Module references are one-way (no cycles): Academic Structure ← Identity & Access ← Attendance ← Analytics & Reporting. The API and the Worker reference all the modules they host; the Worker runs only `SessionLifecycleJob`.
 
 ## Requirements
 
 - .NET SDK 10.0.301 (pinned in `global.json`)
 - Node.js 24 and npm 11
 - PostgreSQL 18 running locally on port 5432 (no Docker in the PoC)
+- Java 21 for Keycloak (`winget install Microsoft.OpenJDK.21`); Keycloak itself is downloaded by `scripts/setup-keycloak.ps1`
 
 ## Database setup (once)
 
@@ -33,7 +34,7 @@ The PoC uses one PostgreSQL database, `attendance_poc`, with one schema per data
    dotnet user-secrets set "ConnectionStrings:AttendanceDb" "Host=localhost;Port=5432;Database=attendance_poc;Username=postgres;Password=YOUR_PASSWORD" --project backend/AttendanceMonitoring.Api
    ```
 
-2. Start the API once (see below). In Development it creates the database if needed, applies each module's migrations and loads the seed data in `backend/AttendanceMonitoring.Api/Database/seed-development.sql` (1 module, 6 weekly sessions, 3 students, 1 tutor). The seed can be run again safely.
+2. Start the API once (see below). In Development it creates the database if needed, applies each module's migrations and loads the seed data in `backend/AttendanceMonitoring.Api/Database/seed-development.sql` (1 module, 7 weekly sessions with week 6 always in progress and week 7 tomorrow, 3 students, 2 tutors). The seed can be run again safely.
 
 To add a migration later, run `dotnet tool restore` once, then (example for the Attendance module):
 
@@ -41,25 +42,43 @@ To add a migration later, run `dotnet tool restore` once, then (example for the 
 dotnet ef migrations add <Name> --project backend/Modules/AttendanceMonitoring.Attendance --startup-project backend/AttendanceMonitoring.Api --context AttendanceDbContext --output-dir Data/Migrations
 ```
 
+## Sign-in (once)
+
+Keycloak stands in for the University Identity Provider (ADR04). It runs from its zip on **port 8180** (8080 is often taken).
+
+```powershell
+scripts\setup-keycloak.ps1
+```
+
+This downloads Keycloak 26.8.3 into the git-ignored `.tools` folder, checks its SHA-1, and creates `.tools\poc-secrets.json` with a random Keycloak admin password and one random password shared by the test users. Open that file to see them; they are never committed.
+
+| Username | Name | Role |
+| --- | --- | --- |
+| s1000001 | Amira Khan | Student |
+| s1000002 | Ben Taylor | Student |
+| s1000003 | Chloe Evans | Student (Learning Contract: 2 extra steps) |
+| e2000001 | Dr Sam Patel | Tutor of the seeded module |
+| e2000002 | Lee Morgan | Tutor with no sessions (for access-refused tests) |
+
 ## Run
 
-Start the API (terminal 1):
-
 ```powershell
-dotnet run --project backend/AttendanceMonitoring.Api --launch-profile http
+scripts\start-poc.ps1
 ```
 
-Start the frontend (terminal 2):
+This builds the backend and opens four windows: Keycloak (8180), API (5227), Background Worker, and the web front end (5173). Give Keycloak about 20 seconds, then open http://localhost:5173. Close any other run of the API first, because the build cannot replace files it is using.
 
 ```powershell
-cd frontend
-npm install
-npm run dev
+scripts\stop-poc.ps1
 ```
 
-Open http://localhost:5173. The page shows **API status: Healthy** when the frontend can reach the API (`GET http://localhost:5227/health`).
+```powershell
+scripts\reset-poc.ps1
+```
 
-Stop either one with `Ctrl+C` in its terminal.
+Reset stops everything, drops the `attendance_poc` database (the API recreates and re-seeds it on its next start) and re-imports the Keycloak realm. Local passwords are kept.
+
+The front end is a plain test page, not the final interface. Tokens are kept in memory only, so reloading the page signs you out of the page (signing in again is one click while the Keycloak session lasts). To be a student and a tutor at the same time, use a normal window for one and a private window for the other.
 
 ## Test
 
@@ -67,8 +86,8 @@ Stop either one with `Ctrl+C` in its terminal.
 dotnet test AttendanceMonitoring.slnx
 ```
 
-The database tests check the Figure 9 constraints (one entry per student per session, allowed statuses, default NotRecorded, extra steps 1 to 4) inside transactions that are rolled back.
+Unit tests cover the attendance summary rules and the rotating code (RFC 6238 test vectors, expiry, extra steps). Integration tests run against the real PostgreSQL database: constraints, access (401/403), `SessionLifecycleJob`, every registration outcome, the 429 limit, concurrent requests, error responses and logging. They create their own module and session and remove them afterwards.
 
 ## Configuration
 
-`backend/AttendanceMonitoring.Api/appsettings.Example.json` shows the settings the API expects. Secrets such as the database password are stored with `dotnet user-secrets` and are never committed. `frontend/.env.example` shows the optional API address for the frontend.
+`backend/AttendanceMonitoring.Api/appsettings.Example.json` shows the settings the API expects. The connection string is kept in `dotnet user-secrets` (shared by the API and the Worker) and is never committed. The code secrets are encrypted with ASP.NET Core Data Protection; its key ring is in the git-ignored `.tools/data-protection-keys`. `frontend/.env.example` shows the optional addresses for the front end.
