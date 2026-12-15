@@ -5,6 +5,32 @@ namespace AttendanceMonitoring.AcademicStructure;
 
 internal sealed class AcademicStructureService(AcademicStructureDbContext db, TimeProvider clock) : IAcademicStructureQuery
 {
+    public Task<Session?> GetSession(Guid sessionId, CancellationToken cancellationToken = default) =>
+        db.Sessions.AsNoTracking().SingleOrDefaultAsync(s => s.Id == sessionId, cancellationToken);
+
+    public async Task<IReadOnlyList<Session>> GetSessionsInProgress(DateTime now, CancellationToken cancellationToken = default) =>
+        await db.Sessions.AsNoTracking()
+            .Where(s => s.StartsAt <= now && now < s.EndsAt)
+            .OrderBy(s => s.StartsAt)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Session>> GetSessionsStarting(DateTime from, DateTime to, CancellationToken cancellationToken = default) =>
+        await db.Sessions.AsNoTracking()
+            .Where(s => from < s.StartsAt && s.StartsAt <= to)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Session>> GetSessionsEnding(DateTime from, DateTime to, CancellationToken cancellationToken = default) =>
+        await db.Sessions.AsNoTracking()
+            .Where(s => from < s.EndsAt && s.EndsAt <= to)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Guid>> GetStudentsInSession(Guid sessionId, CancellationToken cancellationToken = default) =>
+        await (from s in db.Sessions
+               join e in db.Enrolments on s.ModuleOccurrenceId equals e.ModuleOccurrenceId
+               where s.Id == sessionId && (s.GroupName == null || s.GroupName == e.TeachingGroup)
+               select e.StudentId)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Session>> GetHeldSessions(Guid moduleOccurrenceId, CancellationToken cancellationToken = default)
     {
         var now = clock.GetUtcNow().UtcDateTime;
@@ -13,4 +39,7 @@ internal sealed class AcademicStructureService(AcademicStructureDbContext db, Ti
             .OrderBy(s => s.StartsAt)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<bool> IsTeaching(Guid staffId, Guid sessionId, CancellationToken cancellationToken = default) =>
+        db.TeachingAllocations.AnyAsync(a => a.StaffId == staffId && a.SessionId == sessionId, cancellationToken);
 }

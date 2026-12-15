@@ -1,18 +1,14 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AttendanceMonitoring.Tests;
 
 [Collection(DatabaseCollection.Name)]
-public class HealthCheckTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class HealthCheckTests(PocApiFactory factory) : IClassFixture<PocApiFactory>
 {
     [Fact]
-    public async Task Health_endpoint_returns_healthy()
+    public async Task Health_endpoint_returns_healthy_without_sign_in()
     {
-        var client = factory.CreateClient();
-
-        var response = await client.GetAsync("/health");
+        var response = await factory.ClientFor(null).GetAsync("/health");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("Healthy", await response.Content.ReadAsStringAsync());

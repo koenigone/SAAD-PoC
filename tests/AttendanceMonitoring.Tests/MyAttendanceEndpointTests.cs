@@ -4,21 +4,21 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using AttendanceMonitoring.AnalyticsReporting;
 using AttendanceMonitoring.Attendance;
-using Microsoft.AspNetCore.Mvc.Testing;
+using static AttendanceMonitoring.Tests.PocApiFactory;
 
 namespace AttendanceMonitoring.Tests;
 
-/// <summary>FR03 end to end: API → Analytics → Attendance + Academic Structure → PostgreSQL seed data.</summary>
+/// <summary>FR03 end to end (Figure 7): API → Analytics → Attendance + Academic Structure → PostgreSQL seed data.</summary>
 [Collection(DatabaseCollection.Name)]
-public class MyAttendanceEndpointTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public class MyAttendanceEndpointTests(PocApiFactory factory) : IClassFixture<PocApiFactory>
 {
-    private const string SeededModule = "00000000-0000-0000-0000-000000000401";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+    private static readonly string Url = $"/me/modules/{SeededModule}/attendance";
 
     [Fact]
     public async Task Ben_sees_2_of_5_counted_sessions_and_is_not_compliant()
     {
-        var view = await GetAsync(factory, "00000000-0000-0000-0000-000000000102");
+        var view = await GetViewAsync(Users.Ben);
 
         // Weeks 1-5 are seeded; the open week 6 only has a Not recorded entry once the Worker has prepared it.
         Assert.Equal(
@@ -30,16 +30,23 @@ public class MyAttendanceEndpointTests(WebApplicationFactory<Program> factory) :
     [Fact]
     public async Task Chloe_authorised_absence_is_left_out()
     {
-        var view = await GetAsync(factory, "00000000-0000-0000-0000-000000000103");
+        var view = await GetViewAsync(Users.Chloe);
 
         Assert.Equal((4, 4, 1, 100, true),
             (view.Summary.Attended, view.Summary.Counted, view.Summary.AuthorisedAbsences, view.Summary.Percentage, view.Summary.IsCompliant));
     }
 
-    private static async Task<ModuleAttendanceView> GetAsync(WebApplicationFactory<Program> factory, string signedInStudent)
+    [Fact]
+    public async Task No_token_gets_401() =>
+        Assert.Equal(HttpStatusCode.Unauthorized, (await factory.ClientFor(null).GetAsync(Url)).StatusCode);
+
+    [Fact]
+    public async Task A_tutor_gets_403_because_staff_views_are_design_only() =>
+        Assert.Equal(HttpStatusCode.Forbidden, (await factory.ClientFor(Users.TutorSam).GetAsync(Url)).StatusCode);
+
+    private async Task<ModuleAttendanceView> GetViewAsync(Guid student)
     {
-        var client = factory.WithWebHostBuilder(b => b.UseSetting("DevelopmentSignIn:UserId", signedInStudent)).CreateClient();
-        var response = await client.GetAsync($"/api/my-attendance/{SeededModule}");
+        var response = await factory.ClientFor(student).GetAsync(Url);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<ModuleAttendanceView>(Json))!;
     }

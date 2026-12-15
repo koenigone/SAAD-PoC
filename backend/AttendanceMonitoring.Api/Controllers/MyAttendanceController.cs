@@ -3,22 +3,18 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AttendanceMonitoring.Api.Controllers;
 
-/// <summary>FR03: a student views their own attendance for one module (Figure 5b).</summary>
+/// <summary>FR03: a student views their own attendance for one module (Figure 7). Thin controller.</summary>
 [ApiController]
-[Route("api/my-attendance")]
-public sealed class MyAttendanceController(IAttendanceAnalytics analytics, IConfiguration configuration) : ControllerBase
+public sealed class MyAttendanceController(IAttendanceAnalytics analytics) : ControllerBase
 {
-    [HttpGet("{moduleOccurrenceId:guid}")]
+    [HttpGet("me/modules/{moduleOccurrenceId:guid}/attendance")]
     public async Task<ActionResult<ModuleAttendanceView>> GetModuleAttendance(Guid moduleOccurrenceId, CancellationToken cancellationToken)
     {
-        // TEMPORARY until sign-in (Keycloak) is added: the signed-in user is a seeded test student
-        // set in appsettings.Development.json. It will come from the token's user ID instead.
-        if (!Guid.TryParse(configuration["DevelopmentSignIn:UserId"], out var userId))
-        {
-            return Unauthorized();
-        }
-
+        // studentId comes from the token, not the URL, so a student can only ask for their own record.
+        var userId = User.GetUserId();
         var view = await analytics.GetModuleAttendance(userId, userId, moduleOccurrenceId, cancellationToken);
-        return view is null ? StatusCode(StatusCodes.Status403Forbidden) : view;
+        return view is null
+            ? Problem(statusCode: StatusCodes.Status403Forbidden, title: "You cannot view this attendance.")
+            : view;
     }
 }

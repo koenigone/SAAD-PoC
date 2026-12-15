@@ -1,0 +1,100 @@
+{
+  "realm": "attendance",
+  "enabled": true,
+  "displayName": "Attendance Monitoring PoC (stands in for the University Identity Provider)",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "loginWithEmailAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "eventsEnabled": true,
+  "enabledEventTypes": [
+    "LOGIN",
+    "LOGIN_ERROR",
+    "LOGOUT"
+  ],
+  "clients": [
+    {
+      "clientId": "attendance-web",
+      "name": "Attendance Web Application",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "attendance-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "attendance-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-0000-0000-000000000101",
+      "username": "s1000001",
+      "firstName": "Amira",
+      "lastName": "Khan",
+      "email": "amira.khan@student.example.ac.uk",
+      "emailVerified": true,
+      "enabled": true
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000102",
+      "username": "s1000002",
+      "firstName": "Ben",
+      "lastName": "Taylor",
+      "email": "ben.taylor@student.example.ac.uk",
+      "emailVerified": true,
+      "enabled": true
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000103",
+      "username": "s1000003",
+      "firstName": "Chloe",
+      "lastName": "Evans",
+      "email": "chloe.evans@student.example.ac.uk",
+      "emailVerified": true,
+      "enabled": true
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000201",
+      "username": "e2000001",
+      "firstName": "Sam",
+      "lastName": "Patel",
+      "email": "sam.patel@example.ac.uk",
+      "emailVerified": true,
+      "enabled": true
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000202",
+      "username": "e2000002",
+      "firstName": "Lee",
+      "lastName": "Morgan",
+      "email": "lee.morgan@example.ac.uk",
+      "emailVerified": true,
+      "enabled": true
+    }
+  ]
+}

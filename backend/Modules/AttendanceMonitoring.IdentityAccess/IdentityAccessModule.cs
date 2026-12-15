@@ -9,6 +9,7 @@ public static class IdentityAccessModule
     public static IServiceCollection AddIdentityAccessModule(this IServiceCollection services, string connectionString) =>
         services
             .AddScoped<IAccessPolicy, AccessPolicy>()
+            .AddScoped<IUserProfileQuery, UserProfileQuery>()
             .AddDbContext<IdentityAccessDbContext>(options => options.UseNpgsql(connectionString,
             npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", IdentityAccessDbContext.Schema)));
 
