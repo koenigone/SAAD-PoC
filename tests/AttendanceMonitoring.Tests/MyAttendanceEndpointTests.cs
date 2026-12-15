@@ -19,15 +19,7 @@ public class MyAttendanceEndpointTests(PocApiFactory factory) : IClassFixture<Po
     [Fact]
     public async Task Ben_sees_2_of_5_counted_sessions_and_is_not_compliant()
     {
-        // Arrange the seed state: a manual run may have registered Ben for the open week 6.
-        await using (var connection = new NpgsqlConnection(TestData.ConnectionString))
-        {
-            await connection.OpenAsync();
-            await new NpgsqlCommand(
-                $"UPDATE attendance.attendance_records SET status = 'NotRecorded', recorded_at = NULL WHERE student_id = '{Users.Ben}' AND session_id = '{OpenSession}'",
-                connection).ExecuteNonQueryAsync();
-        }
-
+        await ResetOpenWeek(Users.Ben);
         var view = await GetViewAsync(Users.Ben);
 
         // Weeks 1-5 are seeded; the open week 6 only has a Not recorded entry once the Worker has prepared it.
@@ -40,6 +32,7 @@ public class MyAttendanceEndpointTests(PocApiFactory factory) : IClassFixture<Po
     [Fact]
     public async Task Chloe_authorised_absence_is_left_out()
     {
+        await ResetOpenWeek(Users.Chloe);
         var view = await GetViewAsync(Users.Chloe);
 
         Assert.Equal((4, 4, 1, 100, true),
@@ -53,6 +46,16 @@ public class MyAttendanceEndpointTests(PocApiFactory factory) : IClassFixture<Po
     [Fact]
     public async Task A_tutor_gets_403_because_staff_views_are_design_only() =>
         Assert.Equal(HttpStatusCode.Forbidden, (await factory.ClientFor(Users.TutorSam).GetAsync(Url)).StatusCode);
+
+    /// <summary>Arrange the seed state: a manual or browser-test run may have registered the student for the open week 6.</summary>
+    private static async Task ResetOpenWeek(Guid student)
+    {
+        await using var connection = new NpgsqlConnection(TestData.ConnectionString);
+        await connection.OpenAsync();
+        await new NpgsqlCommand(
+            $"UPDATE attendance.attendance_records SET status = 'NotRecorded', recorded_at = NULL WHERE student_id = '{student}' AND session_id = '{OpenSession}'",
+            connection).ExecuteNonQueryAsync();
+    }
 
     private async Task<ModuleAttendanceView> GetViewAsync(Guid student)
     {
