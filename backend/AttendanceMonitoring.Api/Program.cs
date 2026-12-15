@@ -18,7 +18,8 @@ var connectionString = builder.Configuration.GetConnectionString("AttendanceDb")
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddIdentityAccessModule(connectionString);
 builder.Services.AddAcademicStructureModule(connectionString);
-builder.Services.AddAttendanceModule(connectionString);
+builder.Services.AddAttendanceModule(connectionString,
+    Path.GetFullPath(builder.Configuration["DataProtection:KeysFolder"] ?? "keys", builder.Environment.ContentRootPath));
 builder.Services.AddAnalyticsReportingModule();
 
 // Sign-in (ADR04): OpenID Connect access tokens from Keycloak, standing in for the University Identity Provider.

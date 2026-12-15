@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>dotnet-AttendanceMonitoring.Worker-2ea3f44c-2e1a-4853-9cfb-2a8861d2405c</UserSecretsId>
+    <UserSecretsId>0de271f0-a200-43a4-8bff-5228c3869328</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

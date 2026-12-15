@@ -1,4 +1,5 @@
 using AttendanceMonitoring.Attendance.Data;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -6,11 +7,26 @@ namespace AttendanceMonitoring.Attendance;
 
 public static class AttendanceModule
 {
-    public static IServiceCollection AddAttendanceModule(this IServiceCollection services, string connectionString) =>
-        services
+    /// <param name="keysFolder">
+    /// Where the Data Protection key ring that encrypts code secrets is kept, outside the repository.
+    /// The API and the Worker must use the same folder.
+    /// </param>
+    public static IServiceCollection AddAttendanceModule(this IServiceCollection services, string connectionString, string keysFolder)
+    {
+        var dataProtection = services.AddDataProtection()
+            .SetApplicationName("AttendanceMonitoring")
+            .PersistKeysToFileSystem(new DirectoryInfo(keysFolder));
+        if (OperatingSystem.IsWindows())
+        {
+            dataProtection.ProtectKeysWithDpapi(); // keys readable only by this Windows user
+        }
+
+        return services
             .AddScoped<IAttendanceQuery, AttendanceQuery>()
+            .AddSingleton<SessionLifecycleJob>()
             .AddDbContext<AttendanceDbContext>(options => options.UseNpgsql(connectionString,
-            npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AttendanceDbContext.Schema)));
+                npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AttendanceDbContext.Schema)));
+    }
 
     public static async Task MigrateAttendanceModuleAsync(this IServiceProvider services)
     {

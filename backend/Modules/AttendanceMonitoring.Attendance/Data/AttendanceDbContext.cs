@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 
 namespace AttendanceMonitoring.Attendance.Data;
 
-internal sealed class AttendanceDbContext(DbContextOptions<AttendanceDbContext> options) : DbContext(options)
+internal sealed class AttendanceDbContext(DbContextOptions<AttendanceDbContext> options, IDataProtectionProvider dataProtection)
+    : DbContext(options)
 {
+    // Code secrets are encrypted by the API/Worker before they reach the database (Table 6).
+    private readonly IDataProtector secretProtector = dataProtection.CreateProtector("AttendanceMonitoring.SessionCode.Secret");
+
     public const string Schema = "attendance";
 
     public DbSet<AttendanceRecord> Records => Set<AttendanceRecord>();
@@ -35,7 +40,8 @@ internal sealed class AttendanceDbContext(DbContextOptions<AttendanceDbContext> 
             code.ToTable("session_codes");
             code.HasKey(c => c.SessionId);
             code.Property(c => c.SessionId).HasColumnName("session_id").ValueGeneratedNever(); // REF academic.sessions
-            code.Property(c => c.Secret).HasColumnName("secret");
+            code.Property(c => c.Secret).HasColumnName("secret")
+                .HasConversion(plain => secretProtector.Protect(plain), stored => secretProtector.Unprotect(stored));
             code.Property(c => c.StepSeconds).HasColumnName("step_seconds").HasDefaultValue((short)30)
                 .HasSentinel((short)0);
         });

@@ -1,5 +1,18 @@
-// Background Worker host (Figure 2). Jobs such as code rotation are added in later steps.
+using AttendanceMonitoring.AcademicStructure;
+using AttendanceMonitoring.Attendance;
+using AttendanceMonitoring.Worker;
+
+// Background Worker (Figure 2): runs SessionLifecycleJob every minute, away from user requests (NFR02).
 var builder = Host.CreateApplicationBuilder(args);
 
-var host = builder.Build();
-host.Run();
+var connectionString = builder.Configuration.GetConnectionString("AttendanceDb")
+    ?? throw new InvalidOperationException(
+        "Connection string 'AttendanceDb' is missing. Set it with dotnet user-secrets (see README).");
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddAcademicStructureModule(connectionString);
+builder.Services.AddAttendanceModule(connectionString,
+    Path.GetFullPath(builder.Configuration["DataProtection:KeysFolder"] ?? "keys", builder.Environment.ContentRootPath));
+builder.Services.AddHostedService<SessionLifecycleTimer>();
+
+builder.Build().Run();
