@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using AttendanceMonitoring.AnalyticsReporting;
 using AttendanceMonitoring.Attendance;
+using Npgsql;
 using static AttendanceMonitoring.Tests.PocApiFactory;
 
 namespace AttendanceMonitoring.Tests;
@@ -18,6 +19,15 @@ public class MyAttendanceEndpointTests(PocApiFactory factory) : IClassFixture<Po
     [Fact]
     public async Task Ben_sees_2_of_5_counted_sessions_and_is_not_compliant()
     {
+        // Arrange the seed state: a manual run may have registered Ben for the open week 6.
+        await using (var connection = new NpgsqlConnection(TestData.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await new NpgsqlCommand(
+                $"UPDATE attendance.attendance_records SET status = 'NotRecorded', recorded_at = NULL WHERE student_id = '{Users.Ben}' AND session_id = '{OpenSession}'",
+                connection).ExecuteNonQueryAsync();
+        }
+
         var view = await GetViewAsync(Users.Ben);
 
         // Weeks 1-5 are seeded; the open week 6 only has a Not recorded entry once the Worker has prepared it.
