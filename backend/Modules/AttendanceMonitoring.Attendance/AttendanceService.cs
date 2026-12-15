@@ -97,8 +97,11 @@ internal sealed class AttendanceService(
         return null;
     }
 
-    private async Task<SessionWithModule> WithModule(Session session, CancellationToken cancellationToken) =>
-        new(session, (await academic.GetModule(session.ModuleOccurrenceId, cancellationToken))?.Title ?? "");
+    private async Task<SessionWithModule> WithModule(Session session, CancellationToken cancellationToken)
+    {
+        var module = await academic.GetModule(session.ModuleOccurrenceId, cancellationToken);
+        return new(session, module?.Title ?? "", module?.ModuleCode ?? "");
+    }
 
     /// <summary>The tutor's code screen: only for a session they teach (CanDisplayCode, Table 7).</summary>
     public async Task<CodeDisplay?> GetCodeDisplay(Guid tutorId, Guid sessionId, CancellationToken cancellationToken = default)

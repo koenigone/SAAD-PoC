@@ -34,7 +34,7 @@ The PoC uses one PostgreSQL database, `attendance_poc`, with one schema per data
    dotnet user-secrets set "ConnectionStrings:AttendanceDb" "Host=localhost;Port=5432;Database=attendance_poc;Username=postgres;Password=YOUR_PASSWORD" --project backend/AttendanceMonitoring.Api
    ```
 
-2. Start the API once (see below). In Development it creates the database if needed, applies each module's migrations and loads the seed data in `backend/AttendanceMonitoring.Api/Database/seed-development.sql` (development seed only: 3 modules with five past weeks of history each, a Software Architecture and Design practical always in progress, a Database Systems lecture starting when it ends, the next practical tomorrow, 3 students, 2 tutors). The seed can be run again safely.
+2. Start the API once (see below). In Development it creates the database if needed, applies each module's migrations and loads the seed data in `backend/AttendanceMonitoring.Api/Database/seed-development.sql` (development seed only: 3 modules with five past weeks of history each, a Software Architecture and Design practical always in progress, a Management of IT Systems lecture starting when it ends, the next practical tomorrow, 3 students, 2 tutors). The seed can be run again safely.
 
 To add a migration later, run `dotnet tool restore` once, then (example for the Attendance module):
 

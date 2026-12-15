@@ -22,4 +22,4 @@ public sealed record RegistrationResult(RegistrationOutcome Outcome, AttendanceR
 public sealed record CodeDisplay(string Code, int SecondsLeft, int Registered, int Expected);
 
 /// <summary>A session with its module title, for screens that name the module.</summary>
-public sealed record SessionWithModule(Session Session, string ModuleTitle);
+public sealed record SessionWithModule(Session Session, string ModuleTitle, string ModuleCode);

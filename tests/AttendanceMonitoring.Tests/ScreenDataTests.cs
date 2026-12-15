@@ -11,9 +11,9 @@ namespace AttendanceMonitoring.Tests;
 public class ScreenDataTests(PocApiFactory factory) : IClassFixture<PocApiFactory>
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
-    private static readonly Guid DatabaseSystems = Guid.Parse("00000000-0000-0000-0000-000000000402");
-    private static readonly Guid Hci = Guid.Parse("00000000-0000-0000-0000-000000000403");
-    private static readonly Guid DatabaseSystemsWeekSix = Guid.Parse("00000000-0000-0000-0000-000000000606");
+    private static readonly Guid ManagementOfItSystems = Guid.Parse("00000000-0000-0000-0000-000000000402");
+    private static readonly Guid AppliedSoftwareEngineering = Guid.Parse("00000000-0000-0000-0000-000000000403");
+    private static readonly Guid ManagementOfItSystemsWeekSix = Guid.Parse("00000000-0000-0000-0000-000000000606");
 
     [Fact]
     public async Task A_student_gets_their_own_modules_by_title()
@@ -21,7 +21,8 @@ public class ScreenDataTests(PocApiFactory factory) : IClassFixture<PocApiFactor
         var modules = await factory.ClientFor(Users.Ben).GetFromJsonAsync<List<ModuleDto>>("/me/modules", Json);
 
         Assert.Equal(
-            [(DatabaseSystems, "DBS5002", "Database Systems"), (Hci, "HCI5003", "Human-Computer Interaction"),
+            [(AppliedSoftwareEngineering, "ASE5003", "Applied Software Engineering"),
+             (ManagementOfItSystems, "MIT5002", "Management of IT Systems"),
              (SeededModule, "SAAD5001", "Software Architecture and Design")],
             modules!.Select(m => (m.Id, m.ModuleCode, m.Title)));
     }
@@ -58,8 +59,8 @@ public class ScreenDataTests(PocApiFactory factory) : IClassFixture<PocApiFactor
     {
         var next = await factory.ClientFor(Users.Ben).GetFromJsonAsync<SessionWithModuleDto>("/me/sessions/next", Json);
 
-        // The Database Systems lecture starts when the practical in progress ends (it comes before week 7).
-        Assert.Equal((DatabaseSystemsWeekSix, "Database Systems"), (next!.Session.Id, next.ModuleTitle));
+        // The Management of IT Systems lecture starts when the practical in progress ends (it comes before week 7).
+        Assert.Equal((ManagementOfItSystemsWeekSix, "Management of IT Systems", "MIT5002"), (next!.Session.Id, next.ModuleTitle, next.ModuleCode));
         Assert.True(next.Session.StartsAt > DateTime.UtcNow);
     }
 
@@ -75,7 +76,7 @@ public class ScreenDataTests(PocApiFactory factory) : IClassFixture<PocApiFactor
     {
         var current = await factory.ClientFor(Users.TutorSam).GetFromJsonAsync<SessionWithModuleDto>("/attendance/sessions/current", Json);
 
-        Assert.Equal((OpenSession, "Software Architecture and Design"), (current!.Session.Id, current.ModuleTitle));
+        Assert.Equal((OpenSession, "Software Architecture and Design", "SAAD5001"), (current!.Session.Id, current.ModuleTitle, current.ModuleCode));
     }
 
     [Theory]
@@ -95,5 +96,5 @@ public class ScreenDataTests(PocApiFactory factory) : IClassFixture<PocApiFactor
 
     private sealed record ModuleDto(Guid Id, string ModuleCode, string Title);
     private sealed record SessionDto(Guid Id, DateTime StartsAt);
-    private sealed record SessionWithModuleDto(SessionDto Session, string ModuleTitle);
+    private sealed record SessionWithModuleDto(SessionDto Session, string ModuleTitle, string ModuleCode);
 }
