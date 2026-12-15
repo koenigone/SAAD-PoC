@@ -1,7 +1,7 @@
 # Photo credits
 
-The cover, hero and thumbnail photos were exported from the Figma wireframes. They are crops of five
-photos from Unsplash, used under the Unsplash License (free to use, attribution not required but
+The cover, hero and thumbnail photos are crops of five photos from Unsplash. The first three were
+exported from the Figma wireframes; the forest lake and lake tree crops were made from the original photos, used under the Unsplash License (free to use, attribution not required but
 given here).
 
 | Files in this folder | Photo | Photographer |
