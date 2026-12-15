@@ -28,7 +28,7 @@ internal sealed class AnalyticsService(
             .Where(s => statusBySession.ContainsKey(s.Id))
             .Select(s => new SessionAttendanceRow(
                 s.Id,
-                s.GroupName is null ? s.Type : $"{s.Type}, group {s.GroupName}",
+                s.GroupName is null ? s.Type : $"{s.Type} - Group {s.GroupName}",
                 s.TeachingWeek,
                 s.StartsAt,
                 statusBySession[s.Id]))
@@ -36,6 +36,12 @@ internal sealed class AnalyticsService(
 
         return new ModuleAttendanceView(BuildSummary(rows), rows);
     }
+
+    public async Task<IReadOnlyList<ModuleInfo>?> GetStudentModules(
+        Guid userId, Guid studentId, CancellationToken cancellationToken = default) =>
+        await access.CanViewAttendanceOf(userId, studentId, cancellationToken)
+            ? await academic.GetStudentModules(studentId, cancellationToken)
+            : null;
 
     /// <summary>BR18 to BR20: Authorised Absence and Not Recorded are left out; the rest count.</summary>
     internal static AttendanceSummary BuildSummary(IEnumerable<SessionAttendanceRow> rows)

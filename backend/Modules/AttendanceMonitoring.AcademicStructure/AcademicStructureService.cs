@@ -40,6 +40,36 @@ internal sealed class AcademicStructureService(AcademicStructureDbContext db, Ti
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<ModuleInfo>> GetStudentModules(Guid studentId, CancellationToken cancellationToken = default) =>
+        await (from e in db.Enrolments
+               join m in db.ModuleOccurrences on e.ModuleOccurrenceId equals m.Id
+               where e.StudentId == studentId
+               orderby m.Title
+               select new ModuleInfo(m.Id, m.ModuleCode, m.Title))
+            .ToListAsync(cancellationToken);
+
+    public Task<ModuleInfo?> GetModule(Guid moduleOccurrenceId, CancellationToken cancellationToken = default) =>
+        db.ModuleOccurrences.AsNoTracking()
+            .Where(m => m.Id == moduleOccurrenceId)
+            .Select(m => new ModuleInfo(m.Id, m.ModuleCode, m.Title))
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public Task<Session?> GetNextSessionFor(Guid studentId, DateTime now, CancellationToken cancellationToken = default) =>
+        (from s in db.Sessions.AsNoTracking()
+         join e in db.Enrolments on s.ModuleOccurrenceId equals e.ModuleOccurrenceId
+         where e.StudentId == studentId && s.StartsAt > now && (s.GroupName == null || s.GroupName == e.TeachingGroup)
+         orderby s.StartsAt
+         select s)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Session>> GetSessionsTaughtInProgress(Guid staffId, DateTime now, CancellationToken cancellationToken = default) =>
+        await (from s in db.Sessions.AsNoTracking()
+               join a in db.TeachingAllocations on s.Id equals a.SessionId
+               where a.StaffId == staffId && s.StartsAt <= now && now < s.EndsAt
+               orderby s.StartsAt
+               select s)
+            .ToListAsync(cancellationToken);
+
     public Task<bool> IsTeaching(Guid staffId, Guid sessionId, CancellationToken cancellationToken = default) =>
         db.TeachingAllocations.AnyAsync(a => a.StaffId == staffId && a.SessionId == sessionId, cancellationToken);
 }

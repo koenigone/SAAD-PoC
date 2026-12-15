@@ -1,3 +1,4 @@
+using AttendanceMonitoring.AcademicStructure;
 using AttendanceMonitoring.AnalyticsReporting;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,17 @@ namespace AttendanceMonitoring.Api.Controllers;
 [ApiController]
 public sealed class MyAttendanceController(IAttendanceAnalytics analytics) : ControllerBase
 {
+    /// <summary>The modules for the module select on My attendance (own enrolments only).</summary>
+    [HttpGet("me/modules")]
+    public async Task<ActionResult<IReadOnlyList<ModuleInfo>>> GetMyModules(CancellationToken cancellationToken)
+    {
+        var userId = User.GetUserId();
+        var modules = await analytics.GetStudentModules(userId, userId, cancellationToken);
+        return modules is null
+            ? Problem(statusCode: StatusCodes.Status403Forbidden, title: "Only students have modules to view.")
+            : Ok(modules);
+    }
+
     [HttpGet("me/modules/{moduleOccurrenceId:guid}/attendance")]
     public async Task<ActionResult<ModuleAttendanceView>> GetModuleAttendance(Guid moduleOccurrenceId, CancellationToken cancellationToken)
     {

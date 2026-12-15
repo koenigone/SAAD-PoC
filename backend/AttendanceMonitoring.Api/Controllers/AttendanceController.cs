@@ -38,6 +38,26 @@ public sealed class AttendanceController(IAttendanceService attendance, TimeProv
         };
     }
 
+    /// <summary>"Next class" for the Nothing to register screen: 200, or 204 when there is none.</summary>
+    [HttpGet("/me/sessions/next")]
+    public async Task<ActionResult<SessionWithModule>> GetNextSession(CancellationToken cancellationToken)
+    {
+        var result = await attendance.GetNextSession(User.GetUserId(), clock.GetUtcNow().UtcDateTime, cancellationToken);
+        if (result is null)
+        {
+            return Problem(statusCode: StatusCodes.Status403Forbidden, title: "Only students have classes to register for.");
+        }
+        return result.Next is null ? NoContent() : result.Next;
+    }
+
+    /// <summary>The session in progress that the signed-in tutor teaches: 200, or 204 when there is none.</summary>
+    [HttpGet("sessions/current")]
+    public async Task<ActionResult<SessionWithModule>> GetCurrentSession(CancellationToken cancellationToken)
+    {
+        var current = await attendance.GetCurrentTeachingSession(User.GetUserId(), clock.GetUtcNow().UtcDateTime, cancellationToken);
+        return current is null ? NoContent() : current;
+    }
+
     /// <summary>The tutor's code screen: the current code, seconds left and the live count.</summary>
     [HttpGet("sessions/{sessionId:guid}/code")]
     public async Task<ActionResult<CodeDisplay>> GetCode(Guid sessionId, CancellationToken cancellationToken)

@@ -90,6 +90,10 @@ public class ErrorAndLoggingTests(PocApiFactory factory) : IClassFixture<PocApiF
             throw new InvalidOperationException("secret detail");
         public Task<CodeDisplay?> GetCodeDisplay(Guid tutorId, Guid sessionId, CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("secret detail");
+        public Task<NextSessionResult?> GetNextSession(Guid studentId, DateTime now, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("secret detail");
+        public Task<SessionWithModule?> GetCurrentTeachingSession(Guid tutorId, DateTime now, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException("secret detail");
     }
 
     private sealed class ListLoggerProvider(ConcurrentQueue<string> logs) : ILoggerProvider

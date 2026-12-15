@@ -74,6 +74,32 @@ internal sealed class AttendanceService(
         return new RegistrationResult(updated == 1 ? RegistrationOutcome.Recorded : RegistrationOutcome.AlreadyRegistered, saved);
     }
 
+    public async Task<NextSessionResult?> GetNextSession(Guid studentId, DateTime now, CancellationToken cancellationToken = default)
+    {
+        if (!await access.CanViewAttendanceOf(studentId, studentId, cancellationToken))
+        {
+            return null;
+        }
+
+        var next = await academic.GetNextSessionFor(studentId, now, cancellationToken);
+        return new NextSessionResult(next is null ? null : await WithModule(next, cancellationToken));
+    }
+
+    public async Task<SessionWithModule?> GetCurrentTeachingSession(Guid tutorId, DateTime now, CancellationToken cancellationToken = default)
+    {
+        foreach (var session in await academic.GetSessionsTaughtInProgress(tutorId, now, cancellationToken))
+        {
+            if (await access.CanDisplayCode(tutorId, session.Id, cancellationToken))
+            {
+                return await WithModule(session, cancellationToken);
+            }
+        }
+        return null;
+    }
+
+    private async Task<SessionWithModule> WithModule(Session session, CancellationToken cancellationToken) =>
+        new(session, (await academic.GetModule(session.ModuleOccurrenceId, cancellationToken))?.Title ?? "");
+
     /// <summary>The tutor's code screen: only for a session they teach (CanDisplayCode, Table 7).</summary>
     public async Task<CodeDisplay?> GetCodeDisplay(Guid tutorId, Guid sessionId, CancellationToken cancellationToken = default)
     {
