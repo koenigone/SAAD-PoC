@@ -1,47 +1,66 @@
 import { useEffect, useState } from 'react'
 import { completeSignInIfReturning, userManager } from './auth/auth'
 import { getMe, type UserProfile } from './api/attendance'
-import type { ApiResult } from './api/client'
-import ApiStatus from './components/ApiStatus'
-import StudentPage from './pages/StudentPage'
+import AppChrome from './components/AppChrome'
+import { LoadingState, ProblemState } from './components/States'
+import { navigate, useRoute } from './hooks/useRoute'
+import MyAttendancePage from './pages/MyAttendancePage'
+import RegisterPage from './pages/RegisterPage'
+import SignInPage from './pages/SignInPage'
 import TutorPage from './pages/TutorPage'
 
-/** Basic test front end for the PoC backend. The real interface from the Figma wireframes comes later. */
+type Session =
+  | { kind: 'loading' }
+  | { kind: 'signed-out'; problem?: string }
+  | { kind: 'signed-in'; me: UserProfile }
+  | { kind: 'no-access' }
+  | { kind: 'unavailable' }
+
+const titles = { '/register': 'Register attendance', '/attendance': 'My attendance', '/tutor': 'Attendance code', '/': 'Sign in' }
+
 function App() {
-  const [signedIn, setSignedIn] = useState<boolean | null>(null)
-  const [me, setMe] = useState<ApiResult<UserProfile> | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const route = useRoute()
+  const [session, setSession] = useState<Session>({ kind: 'loading' })
 
   useEffect(() => {
     completeSignInIfReturning()
       .then(() => userManager.getUser())
       .then(async (user) => {
-        setSignedIn(!!user)
-        if (user) setMe(await getMe())
+        if (!user) return setSession({ kind: 'signed-out' })
+        const me = await getMe()
+        if (me.status === 200 && me.data) setSession({ kind: 'signed-in', me: me.data })
+        else if (me.status === 401) setSession({ kind: 'signed-out' })
+        else if (me.status === 403) setSession({ kind: 'no-access' })
+        else setSession({ kind: 'unavailable' })
       })
-      .catch(() => setError('Sign-in failed. Try again.'))
+      .catch(() => setSession({ kind: 'signed-out', problem: 'Sign-in did not finish. Try again.' }))
   }, [])
 
-  const roles = me?.data?.roles ?? []
+  const role = session.kind === 'signed-in'
+    ? (session.me.roles.includes('Tutor') ? 'Tutor' : session.me.roles.includes('Student') ? 'Student' : null)
+    : null
+  const home = role === 'Tutor' ? '/tutor' : '/register'
+
+  // Each role sees only its own routes.
+  useEffect(() => {
+    if (session.kind !== 'signed-in' || !role) return
+    const allowed = role === 'Tutor' ? route === '/tutor' : route === '/register' || route === '/attendance'
+    if (!allowed) navigate(home, true)
+  }, [session.kind, role, route, home])
+
+  useEffect(() => {
+    document.title = `${session.kind === 'signed-in' ? titles[route] : 'Sign in'} - Attendance`
+  }, [route, session.kind])
+
+  if (session.kind === 'loading') return <LoadingState title="Attendance" />
+  if (session.kind === 'signed-out') return <SignInPage problem={session.problem} />
+  if (session.kind === 'unavailable') return <main id="main"><ProblemState title="Attendance" kind="unavailable" onRetry={() => window.location.reload()} /></main>
+  if (session.kind === 'no-access' || !role) return <main id="main"><ProblemState title="Attendance" kind="no-access" /></main>
 
   return (
-    <main>
-      <h1>Attendance Monitoring System PoC (test page)</h1>
-      {error && <p role="alert">{error}</p>}
-      {signedIn === false && <button type="button" onClick={() => void userManager.signinRedirect()}>Sign in</button>}
-      {signedIn && (
-        <>
-          <p>
-            Signed in as <strong>{me?.data?.displayName ?? '…'}</strong> ({me?.data?.universityId}), roles:{' '}
-            {roles.join(', ') || 'none'}{' '}
-            <button type="button" onClick={() => void userManager.signoutRedirect()}>Sign out</button>
-          </p>
-          <ApiStatus label="GET /me" result={me} />
-          {roles.includes('Student') && <StudentPage />}
-          {roles.includes('Tutor') && <TutorPage />}
-        </>
-      )}
-    </main>
+    <AppChrome me={session.me} role={role} route={route}>
+      {role === 'Tutor' ? <TutorPage /> : route === '/attendance' ? <MyAttendancePage /> : <RegisterPage />}
+    </AppChrome>
   )
 }
 
