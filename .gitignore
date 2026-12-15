@@ -27,3 +27,7 @@ Thumbs.db
 
 # Local tools downloaded for the PoC (Keycloak server)
 .tools/
+
+# Playwright output
+test-results/
+playwright-report/
