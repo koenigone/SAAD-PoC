@@ -22,7 +22,9 @@ public static class AttendanceModule
         }
 
         return services
-            .AddScoped<IAttendanceQuery, AttendanceQuery>()
+            .AddScoped<AttendanceService>()
+            .AddScoped<IAttendanceService>(sp => sp.GetRequiredService<AttendanceService>())
+            .AddScoped<IAttendanceQuery>(sp => sp.GetRequiredService<AttendanceService>())
             .AddSingleton<SessionLifecycleJob>()
             .AddDbContext<AttendanceDbContext>(options => options.UseNpgsql(connectionString,
                 npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AttendanceDbContext.Schema)));

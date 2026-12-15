@@ -4,6 +4,9 @@ using AttendanceMonitoring.AnalyticsReporting;
 using AttendanceMonitoring.Api.Database;
 using AttendanceMonitoring.Attendance;
 using AttendanceMonitoring.IdentityAccess;
+using System.Threading.RateLimiting;
+using AttendanceMonitoring.Api;
+using AttendanceMonitoring.Api.Controllers;
 using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -37,6 +40,19 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
+// Five Register calls a minute per student on each API instance; the sixth gets 429 (Figure 6b note 2, Table 6).
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(AttendanceController.RegisterRateLimit, context =>
+        RateLimitPartition.GetFixedWindowLimiter(context.User.GetUserId(), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        }));
+});
+
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
@@ -57,6 +73,7 @@ if (app.Environment.IsDevelopment())
 app.UseCors(FrontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapControllers();
