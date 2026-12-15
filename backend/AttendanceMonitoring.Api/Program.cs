@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using AttendanceMonitoring.AcademicStructure;
+using AttendanceMonitoring.AnalyticsReporting;
 using AttendanceMonitoring.Api.Database;
 using AttendanceMonitoring.Attendance;
 using AttendanceMonitoring.IdentityAccess;
@@ -15,8 +17,11 @@ var connectionString = builder.Configuration.GetConnectionString("AttendanceDb")
 builder.Services.AddIdentityAccessModule(connectionString);
 builder.Services.AddAcademicStructureModule(connectionString);
 builder.Services.AddAttendanceModule(connectionString);
+builder.Services.AddAnalyticsReportingModule();
+builder.Services.AddSingleton(TimeProvider.System);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 builder.Services.AddCors(options =>

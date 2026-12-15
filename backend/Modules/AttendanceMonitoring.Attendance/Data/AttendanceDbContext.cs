@@ -6,9 +6,9 @@ internal sealed class AttendanceDbContext(DbContextOptions<AttendanceDbContext> 
 {
     public const string Schema = "attendance";
 
-    public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+    public DbSet<AttendanceRecord> Records => Set<AttendanceRecord>();
     public DbSet<SessionCode> SessionCodes => Set<SessionCode>();
-    public DbSet<LearningContractExtension> LearningContractExtensions => Set<LearningContractExtension>();
+    public DbSet<LearningContractExtension> Extensions => Set<LearningContractExtension>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,7 +1,7 @@
 namespace AttendanceMonitoring.Attendance.Data;
 
 /// <summary>attendance.attendance_records: created as NotRecorded by SessionLifecycleJob (Figure 8).</summary>
-internal sealed class AttendanceRecord
+public sealed class AttendanceRecord
 {
     public Guid Id { get; set; }
     public Guid StudentId { get; set; }

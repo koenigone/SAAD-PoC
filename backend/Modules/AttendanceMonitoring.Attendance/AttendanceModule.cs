@@ -7,7 +7,9 @@ namespace AttendanceMonitoring.Attendance;
 public static class AttendanceModule
 {
     public static IServiceCollection AddAttendanceModule(this IServiceCollection services, string connectionString) =>
-        services.AddDbContext<AttendanceDbContext>(options => options.UseNpgsql(connectionString,
+        services
+            .AddScoped<IAttendanceQuery, AttendanceQuery>()
+            .AddDbContext<AttendanceDbContext>(options => options.UseNpgsql(connectionString,
             npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AttendanceDbContext.Schema)));
 
     public static async Task MigrateAttendanceModuleAsync(this IServiceProvider services)

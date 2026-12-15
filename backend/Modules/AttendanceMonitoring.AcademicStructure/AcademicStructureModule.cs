@@ -7,7 +7,9 @@ namespace AttendanceMonitoring.AcademicStructure;
 public static class AcademicStructureModule
 {
     public static IServiceCollection AddAcademicStructureModule(this IServiceCollection services, string connectionString) =>
-        services.AddDbContext<AcademicStructureDbContext>(options => options.UseNpgsql(connectionString,
+        services
+            .AddScoped<IAcademicStructureQuery, AcademicStructureQuery>()
+            .AddDbContext<AcademicStructureDbContext>(options => options.UseNpgsql(connectionString,
             npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AcademicStructureDbContext.Schema)));
 
     public static async Task MigrateAcademicStructureModuleAsync(this IServiceProvider services)

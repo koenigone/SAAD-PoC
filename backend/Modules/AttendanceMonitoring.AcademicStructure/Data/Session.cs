@@ -1,7 +1,7 @@
 namespace AttendanceMonitoring.AcademicStructure.Data;
 
 /// <summary>academic.sessions: imported from the Timetabling System. Times are stored in UTC.</summary>
-internal sealed class Session
+public sealed class Session
 {
     public Guid Id { get; set; }
     public Guid ModuleOccurrenceId { get; set; }
