@@ -52,6 +52,8 @@ function MyAttendancePage() {
         <div className="module-select__box">
           <img className="module-select__thumb" src={photos.moduleThumbnail} alt="" />
           <select id="module" value={moduleId} onChange={(e) => {
+            // Choosing the module already shown changes nothing (otherwise it would wait for a load that never starts).
+            if (e.target.value === moduleId) return
             setView(null)
             setModuleId(e.target.value)
           }}>

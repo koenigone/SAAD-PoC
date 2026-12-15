@@ -179,3 +179,20 @@ test('signing out lets another user sign in on the same browser', async ({ brows
   await page.click('#kc-login')
   await expect(page.getByText('Chloe Evans - Student')).toBeVisible()
 })
+
+test('choosing another module shows its own figure and sessions', async ({ browser }) => {
+  const ben = await signIn(browser, users.ben, mobile)
+  await ben.getByRole('link', { name: 'My attendance', exact: true }).click()
+  const select = ben.getByLabel('Module')
+  await expect(select.locator('option')).toHaveText(['Database Systems', 'Human-Computer Interaction', 'Software Architecture and Design'])
+
+  await select.selectOption({ label: 'Database Systems' })
+  await expect(ben.getByText('100%')).toBeVisible()
+  await expect(ben.locator('.session-row__title').first()).toHaveText('Lecture')
+
+  await select.selectOption({ label: 'Human-Computer Interaction' })
+  await expect(ben.getByText('60%')).toBeVisible()
+  await expect(ben.getByText('Non-compliant')).toBeVisible()
+  await expect(ben.locator('.session-row__title').first()).toHaveText('Seminar')
+  await expectNoAxeViolations(ben, 'my attendance, second module')
+})
