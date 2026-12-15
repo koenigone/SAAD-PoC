@@ -1,0 +1,26 @@
+# .NET build output
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Node / Vite
+node_modules/
+dist/
+*.local
+*.log
+
+# Local settings and secrets (never commit)
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

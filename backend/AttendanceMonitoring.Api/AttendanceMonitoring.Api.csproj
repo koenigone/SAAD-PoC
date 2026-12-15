@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\AttendanceMonitoring.IdentityAccess\AttendanceMonitoring.IdentityAccess.csproj" />
+    <ProjectReference Include="..\Modules\AttendanceMonitoring.AcademicStructure\AttendanceMonitoring.AcademicStructure.csproj" />
+    <ProjectReference Include="..\Modules\AttendanceMonitoring.Attendance\AttendanceMonitoring.Attendance.csproj" />
+    <ProjectReference Include="..\Modules\AttendanceMonitoring.AnalyticsReporting\AttendanceMonitoring.AnalyticsReporting.csproj" />
+  </ItemGroup>
+
+</Project>

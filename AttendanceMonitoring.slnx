@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/AttendanceMonitoring.Api/AttendanceMonitoring.Api.csproj" />
+    <Project Path="backend/AttendanceMonitoring.Worker/AttendanceMonitoring.Worker.csproj" />
+  </Folder>
+  <Folder Name="/backend/Modules/">
+    <Project Path="backend/Modules/AttendanceMonitoring.AcademicStructure/AttendanceMonitoring.AcademicStructure.csproj" />
+    <Project Path="backend/Modules/AttendanceMonitoring.AnalyticsReporting/AttendanceMonitoring.AnalyticsReporting.csproj" />
+    <Project Path="backend/Modules/AttendanceMonitoring.Attendance/AttendanceMonitoring.Attendance.csproj" />
+    <Project Path="backend/Modules/AttendanceMonitoring.IdentityAccess/AttendanceMonitoring.IdentityAccess.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AttendanceMonitoring.Tests/AttendanceMonitoring.Tests.csproj" />
+  </Folder>
+</Solution>
