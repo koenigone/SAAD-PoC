@@ -33,6 +33,16 @@ builder.Services.AddAuthentication().AddJwtBearer(options =>
     options.Audience = builder.Configuration["Authentication:Audience"];
     options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
     options.MapInboundClaims = false;
+    // Failed sign-ins are logged with the reason only, never the token (Table 6).
+    options.Events = new Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerEvents
+    {
+        OnAuthenticationFailed = context =>
+        {
+            context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Security")
+                .LogWarning("Sign-in token rejected: {Reason}", context.Exception.GetType().Name);
+            return Task.CompletedTask;
+        },
+    };
 });
 
 // Denied by default (ADR05, Table 6): every endpoint needs a signed-in user unless it opts out.
@@ -44,6 +54,12 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = (context, _) =>
+    {
+        context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Security")
+            .LogWarning("Register rate limit reached for user {UserId}", context.HttpContext.User.GetUserId());
+        return ValueTask.CompletedTask;
+    };
     options.AddPolicy(AttendanceController.RegisterRateLimit, context =>
         RateLimitPartition.GetFixedWindowLimiter(context.User.GetUserId(), _ => new FixedWindowRateLimiterOptions
         {
@@ -64,6 +80,10 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Errors: always a ProblemDetails body, never a stack trace (Table 6), in every environment.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
@@ -72,6 +92,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors(FrontendCorsPolicy);
 app.UseAuthentication();
+app.UseMiddleware<AccessLogging>();
 app.UseAuthorization();
 app.UseRateLimiter();
 
