@@ -34,7 +34,7 @@ The PoC uses one PostgreSQL database, `attendance_poc`, with one schema per data
    dotnet user-secrets set "ConnectionStrings:AttendanceDb" "Host=localhost;Port=5432;Database=attendance_poc;Username=postgres;Password=YOUR_PASSWORD" --project backend/AttendanceMonitoring.Api
    ```
 
-2. Start the API once (see below). In Development it creates the database if needed, applies each module's migrations and loads the seed data in `backend/AttendanceMonitoring.Api/Database/seed-development.sql` (1 module, 7 weekly sessions with week 6 always in progress and week 7 tomorrow, 3 students, 2 tutors). The seed can be run again safely.
+2. Start the API once (see below). In Development it creates the database if needed, applies each module's migrations and loads the seed data in `backend/AttendanceMonitoring.Api/Database/seed-development.sql` (development seed only: 3 modules with five past weeks of history each, a Software Architecture and Design practical always in progress, a Database Systems lecture starting when it ends, the next practical tomorrow, 3 students, 2 tutors). The seed can be run again safely.
 
 To add a migration later, run `dotnet tool restore` once, then (example for the Attendance module):
 
@@ -57,7 +57,7 @@ This downloads Keycloak 26.8.3 into the git-ignored `.tools` folder, checks its 
 | s1000001 | Amira Khan | Student |
 | s1000002 | Ben Taylor | Student |
 | s1000003 | Chloe Evans | Student (Learning Contract: 2 extra steps) |
-| e2000001 | Dr Sam Patel | Tutor of the seeded module |
+| e2000001 | Dr Sam Patel | Tutor of the three seeded modules |
 | e2000002 | Lee Morgan | Tutor with no sessions (for access-refused tests) |
 
 ## Run

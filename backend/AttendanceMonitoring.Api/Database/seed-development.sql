@@ -6,6 +6,8 @@
 -- (started 10 minutes ago, 60 minutes long) and week 7 starts in about 20 hours.
 -- When week 6 has ended, the next run moves it to now again and clears its entries and code,
 -- so the Background Worker prepares it afresh (restart the Worker after the API).
+-- Two more modules (Database Systems, Human-Computer Interaction) give each student a module list
+-- and history; the Database Systems lecture starts when the class in progress ends.
 
 -- identity: 3 students and 1 tutor (fictional people)
 INSERT INTO identity.users (id, university_id, display_name, email) VALUES
@@ -43,6 +45,67 @@ WHERE session_id = '00000000-0000-0000-0000-000000000506'
 DELETE FROM attendance.session_codes
 WHERE session_id = '00000000-0000-0000-0000-000000000506'
   AND EXISTS (SELECT 1 FROM academic.sessions WHERE id = '00000000-0000-0000-0000-000000000506' AND ends_at <= now());
+
+-- Two more modules (development seed only), so My attendance has a real module list and a
+-- second class follows the one in progress. All 3 students are enrolled; Dr Sam Patel teaches them.
+--   Database Systems: weekly lecture (no group). Weeks 1-5 are past; week 6 starts when the
+--     Software Architecture class in progress ends, so it is the "Next class" and can be registered
+--     for once it starts. Never two classes in progress at once.
+--   Human-Computer Interaction: weekly seminar, weeks 1-5 past only.
+INSERT INTO academic.module_occurrences (id, module_code, title, academic_year, semester) VALUES
+  ('00000000-0000-0000-0000-000000000402', 'DBS5002', 'Database Systems', '2026/27', 1),
+  ('00000000-0000-0000-0000-000000000403', 'HCI5003', 'Human-Computer Interaction', '2026/27', 1)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO academic.enrolments (module_occurrence_id, student_id, teaching_group)
+SELECT m.id, s.id, NULL
+FROM (VALUES ('00000000-0000-0000-0000-000000000402'::uuid), ('00000000-0000-0000-0000-000000000403'::uuid)) AS m(id)
+CROSS JOIN (VALUES ('00000000-0000-0000-0000-000000000101'::uuid), ('00000000-0000-0000-0000-000000000102'::uuid),
+                   ('00000000-0000-0000-0000-000000000103'::uuid)) AS s(id)
+ON CONFLICT DO NOTHING;
+
+-- Past weeks: Database Systems lecture 11:00-12:00 two days before each practical,
+-- Human-Computer Interaction seminar 14:00-15:00 the day before.
+INSERT INTO academic.sessions (id, module_occurrence_id, type, group_name, teaching_week, starts_at, ends_at, room)
+SELECT ('00000000-0000-0000-0000-0000000006' || lpad(week::text, 2, '0'))::uuid,
+       '00000000-0000-0000-0000-000000000402', 'Lecture', NULL, week,
+       ((current_date - (6 - week) * 7 - 2) + time '11:00') AT TIME ZONE 'Europe/London',
+       ((current_date - (6 - week) * 7 - 2) + time '12:00') AT TIME ZONE 'Europe/London',
+       'Cantor 9010'
+FROM generate_series(1, 5) AS week
+ON CONFLICT (id) DO UPDATE SET starts_at = EXCLUDED.starts_at, ends_at = EXCLUDED.ends_at;
+
+INSERT INTO academic.sessions (id, module_occurrence_id, type, group_name, teaching_week, starts_at, ends_at, room)
+SELECT ('00000000-0000-0000-0000-0000000007' || lpad(week::text, 2, '0'))::uuid,
+       '00000000-0000-0000-0000-000000000403', 'Seminar', NULL, week,
+       ((current_date - (6 - week) * 7 - 1) + time '14:00') AT TIME ZONE 'Europe/London',
+       ((current_date - (6 - week) * 7 - 1) + time '15:00') AT TIME ZONE 'Europe/London',
+       'Owen 1004'
+FROM generate_series(1, 5) AS week
+ON CONFLICT (id) DO UPDATE SET starts_at = EXCLUDED.starts_at, ends_at = EXCLUDED.ends_at;
+
+-- Database Systems week 6 moves together with the class in progress (week 6 below), before that
+-- class is moved: when the class in progress has ended, its entries and code are cleared and it
+-- starts again when the new class in progress ends.
+DELETE FROM attendance.attendance_records
+WHERE session_id = '00000000-0000-0000-0000-000000000606'
+  AND EXISTS (SELECT 1 FROM academic.sessions WHERE id = '00000000-0000-0000-0000-000000000506' AND ends_at <= now());
+DELETE FROM attendance.session_codes
+WHERE session_id = '00000000-0000-0000-0000-000000000606'
+  AND EXISTS (SELECT 1 FROM academic.sessions WHERE id = '00000000-0000-0000-0000-000000000506' AND ends_at <= now());
+INSERT INTO academic.sessions (id, module_occurrence_id, type, group_name, teaching_week, starts_at, ends_at, room) VALUES
+  ('00000000-0000-0000-0000-000000000606', '00000000-0000-0000-0000-000000000402', 'Lecture', NULL, 6,
+   date_trunc('minute', now()) + interval '50 minutes', date_trunc('minute', now()) + interval '110 minutes', 'Cantor 9010')
+ON CONFLICT (id) DO UPDATE SET starts_at = EXCLUDED.starts_at, ends_at = EXCLUDED.ends_at
+WHERE EXISTS (SELECT 1 FROM academic.sessions WHERE id = '00000000-0000-0000-0000-000000000506' AND ends_at <= now());
+
+INSERT INTO academic.teaching_allocations (session_id, staff_id)
+SELECT ('00000000-0000-0000-0000-0000000006' || lpad(week::text, 2, '0'))::uuid, '00000000-0000-0000-0000-000000000201'::uuid
+FROM generate_series(1, 6) AS week
+UNION ALL
+SELECT ('00000000-0000-0000-0000-0000000007' || lpad(week::text, 2, '0'))::uuid, '00000000-0000-0000-0000-000000000201'::uuid
+FROM generate_series(1, 5) AS week
+ON CONFLICT DO NOTHING;
 
 -- Weeks 1-5: weekly practical 09:00-11:00 UK time in the past five weeks.
 INSERT INTO academic.sessions (id, module_occurrence_id, type, group_name, teaching_week, starts_at, ends_at, room)
@@ -84,5 +147,24 @@ FROM (VALUES
         ('00000000-0000-0000-0000-000000000102'::uuid, ARRAY['Present', 'Absent', 'Absent', 'LeftEarly', 'Absent']),
         ('00000000-0000-0000-0000-000000000103'::uuid, ARRAY['Present', 'AuthorisedAbsence', 'Present', 'Present', 'LateArrival'])
      ) AS s(student_id, statuses)
+CROSS JOIN generate_series(1, 5) AS w(week)
+ON CONFLICT (student_id, session_id) DO NOTHING;
+
+-- Past entries for the two extra modules, so each student has a different figure per module:
+--   Database Systems:            Amira 80% Compliant, Ben 100% Compliant, Chloe 50% Non-compliant
+--   Human-Computer Interaction:  Amira 100% Compliant, Ben 60% Non-compliant, Chloe 100% Compliant
+INSERT INTO attendance.attendance_records (id, student_id, session_id, status, recorded_at)
+SELECT gen_random_uuid(), s.student_id, ('00000000-0000-0000-0000-000000000' || s.block || lpad(w.week::text, 2, '0'))::uuid,
+       s.statuses[w.week],
+       CASE WHEN s.statuses[w.week] IN ('Absent', 'AuthorisedAbsence') THEN NULL
+            ELSE ((current_date - (6 - w.week) * 7 - s.days_before) + s.at) AT TIME ZONE 'Europe/London' END
+FROM (VALUES
+        ('00000000-0000-0000-0000-000000000101'::uuid, '6', 2, time '11:03', ARRAY['Present', 'Present', 'Present', 'Absent', 'Present']),
+        ('00000000-0000-0000-0000-000000000102'::uuid, '6', 2, time '11:03', ARRAY['Present', 'LateArrival', 'Present', 'Present', 'Present']),
+        ('00000000-0000-0000-0000-000000000103'::uuid, '6', 2, time '11:03', ARRAY['Absent', 'Present', 'AuthorisedAbsence', 'Absent', 'Present']),
+        ('00000000-0000-0000-0000-000000000101'::uuid, '7', 1, time '14:04', ARRAY['Present', 'Present', 'Present', 'LeftEarly', 'AuthorisedAbsence']),
+        ('00000000-0000-0000-0000-000000000102'::uuid, '7', 1, time '14:04', ARRAY['Absent', 'Present', 'Absent', 'Present', 'Present']),
+        ('00000000-0000-0000-0000-000000000103'::uuid, '7', 1, time '14:04', ARRAY['Present', 'Present', 'LateArrival', 'Present', 'Present'])
+     ) AS s(student_id, block, days_before, at, statuses)
 CROSS JOIN generate_series(1, 5) AS w(week)
 ON CONFLICT (student_id, session_id) DO NOTHING;

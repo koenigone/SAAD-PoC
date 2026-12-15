@@ -11,15 +11,39 @@ namespace AttendanceMonitoring.Tests;
 public class ScreenDataTests(PocApiFactory factory) : IClassFixture<PocApiFactory>
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
-    private static readonly Guid WeekSeven = Guid.Parse("00000000-0000-0000-0000-000000000507");
+    private static readonly Guid DatabaseSystems = Guid.Parse("00000000-0000-0000-0000-000000000402");
+    private static readonly Guid Hci = Guid.Parse("00000000-0000-0000-0000-000000000403");
+    private static readonly Guid DatabaseSystemsWeekSix = Guid.Parse("00000000-0000-0000-0000-000000000606");
 
     [Fact]
     public async Task A_student_gets_their_own_modules_by_title()
     {
         var modules = await factory.ClientFor(Users.Ben).GetFromJsonAsync<List<ModuleDto>>("/me/modules", Json);
 
-        var module = Assert.Single(modules!);
-        Assert.Equal((SeededModule, "SAAD5001", "Software Architecture and Design"), (module.Id, module.ModuleCode, module.Title));
+        Assert.Equal(
+            [(DatabaseSystems, "DBS5002", "Database Systems"), (Hci, "HCI5003", "Human-Computer Interaction"),
+             (SeededModule, "SAAD5001", "Software Architecture and Design")],
+            modules!.Select(m => (m.Id, m.ModuleCode, m.Title)));
+    }
+
+    // The seed gives each student a different figure per module (weeks 1-5; the class in progress is reset first).
+    [Theory]
+    [InlineData("00000000-0000-0000-0000-000000000101", "00000000-0000-0000-0000-000000000402", 4, 5, 0, 80, true)]
+    [InlineData("00000000-0000-0000-0000-000000000102", "00000000-0000-0000-0000-000000000402", 5, 5, 0, 100, true)]
+    [InlineData("00000000-0000-0000-0000-000000000103", "00000000-0000-0000-0000-000000000402", 2, 4, 1, 50, false)]
+    [InlineData("00000000-0000-0000-0000-000000000101", "00000000-0000-0000-0000-000000000403", 4, 4, 1, 100, true)]
+    [InlineData("00000000-0000-0000-0000-000000000102", "00000000-0000-0000-0000-000000000403", 3, 5, 0, 60, false)]
+    [InlineData("00000000-0000-0000-0000-000000000103", "00000000-0000-0000-0000-000000000403", 5, 5, 0, 100, true)]
+    public async Task Each_module_has_its_own_figure(string student, string module, int attended, int counted, int authorised, int percentage, bool compliant)
+    {
+        var view = await factory.ClientFor(Guid.Parse(student)).GetFromJsonAsync<JsonElement>($"/me/modules/{module}/attendance", Json);
+        var summary = view.GetProperty("summary");
+
+        Assert.Equal((attended, counted, authorised, percentage, compliant),
+            (summary.GetProperty("attended").GetInt32(), summary.GetProperty("counted").GetInt32(),
+             summary.GetProperty("authorisedAbsences").GetInt32(), summary.GetProperty("percentage").GetInt32(),
+             summary.GetProperty("isCompliant").GetBoolean()));
+        Assert.Equal(5, view.GetProperty("sessions").GetArrayLength());
     }
 
     [Fact]
@@ -34,7 +58,8 @@ public class ScreenDataTests(PocApiFactory factory) : IClassFixture<PocApiFactor
     {
         var next = await factory.ClientFor(Users.Ben).GetFromJsonAsync<SessionWithModuleDto>("/me/sessions/next", Json);
 
-        Assert.Equal((WeekSeven, "Software Architecture and Design"), (next!.Session.Id, next.ModuleTitle));
+        // The Database Systems lecture starts when the practical in progress ends (it comes before week 7).
+        Assert.Equal((DatabaseSystemsWeekSix, "Database Systems"), (next!.Session.Id, next.ModuleTitle));
         Assert.True(next.Session.StartsAt > DateTime.UtcNow);
     }
 
