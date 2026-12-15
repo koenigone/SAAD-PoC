@@ -8,7 +8,7 @@ public static class AcademicStructureModule
 {
     public static IServiceCollection AddAcademicStructureModule(this IServiceCollection services, string connectionString) =>
         services
-            .AddScoped<IAcademicStructureQuery, AcademicStructureQuery>()
+            .AddScoped<IAcademicStructureQuery, AcademicStructureService>()
             .AddDbContext<AcademicStructureDbContext>(options => options.UseNpgsql(connectionString,
             npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AcademicStructureDbContext.Schema)));
 

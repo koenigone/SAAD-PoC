@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AttendanceMonitoring.Tests;
 
+[Collection(DatabaseCollection.Name)]
 public class HealthCheckTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {

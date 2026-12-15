@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AttendanceMonitoring.AcademicStructure;
 
-internal sealed class AcademicStructureQuery(AcademicStructureDbContext db, TimeProvider clock) : IAcademicStructureQuery
+internal sealed class AcademicStructureService(AcademicStructureDbContext db, TimeProvider clock) : IAcademicStructureQuery
 {
     public async Task<IReadOnlyList<Session>> GetHeldSessions(Guid moduleOccurrenceId, CancellationToken cancellationToken = default)
     {

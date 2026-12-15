@@ -8,6 +8,7 @@ namespace AttendanceMonitoring.Tests;
 /// Each test runs in a transaction that is rolled back, so the seed data is not changed.
 /// Needs the AttendanceDb connection string in the API's user-secrets and the API started once (it applies the migrations).
 /// </summary>
+[Collection(DatabaseCollection.Name)]
 public class DatabaseConstraintTests
 {
     private static readonly string ConnectionString =

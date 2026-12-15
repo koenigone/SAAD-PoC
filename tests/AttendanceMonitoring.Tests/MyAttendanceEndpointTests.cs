@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace AttendanceMonitoring.Tests;
 
 /// <summary>FR03 end to end: API → Analytics → Attendance + Academic Structure → PostgreSQL seed data.</summary>
+[Collection(DatabaseCollection.Name)]
 public class MyAttendanceEndpointTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {
     private const string SeededModule = "00000000-0000-0000-0000-000000000401";
@@ -19,8 +20,10 @@ public class MyAttendanceEndpointTests(WebApplicationFactory<Program> factory) :
     {
         var view = await GetAsync(factory, "00000000-0000-0000-0000-000000000102");
 
-        Assert.Equal(6, view.Sessions.Count); // weeks 1-6; week 6 is still Not recorded
-        Assert.Equal(AttendanceStatus.NotRecorded, view.Sessions[^1].Status);
+        // Weeks 1-5 are seeded; the open week 6 only has a Not recorded entry once the Worker has prepared it.
+        Assert.Equal(
+            [AttendanceStatus.Present, AttendanceStatus.Absent, AttendanceStatus.Absent, AttendanceStatus.LeftEarly, AttendanceStatus.Absent],
+            view.Sessions.Where(s => s.TeachingWeek <= 5).Select(s => s.Status));
         Assert.Equal((2, 5, 40, false), (view.Summary.Attended, view.Summary.Counted, view.Summary.Percentage, view.Summary.IsCompliant));
     }
 
