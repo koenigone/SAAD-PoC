@@ -30,6 +30,14 @@ import coverLakeDesktop from './figma/cover-lake-desktop.jpg'
 import coverMountainLake from './figma/cover-mountain-lake.jpg'
 import heroMobile from './figma/hero-mobile.jpg'
 import moduleThumbnail from './figma/module-thumbnail.jpg'
+import coverForestLake from './figma/cover-forest-lake.jpg'
+import coverForestLakeDesktop from './figma/cover-forest-lake-desktop.jpg'
+import coverForestLakeSide from './figma/cover-forest-lake-side.jpg'
+import thumbForestLake from './figma/thumb-forest-lake.jpg'
+import coverLakeTree from './figma/cover-lake-tree.jpg'
+import coverLakeTreeDesktop from './figma/cover-lake-tree-desktop.jpg'
+import coverLakeTreeSide from './figma/cover-lake-tree-side.jpg'
+import thumbLakeTree from './figma/thumb-lake-tree.jpg'
 
 export const icons = {
   alert, bullet, chartActive, chartInactive, check, checkCircle, chevron, clock, clock22, cross, dash, dot, exit, help,
@@ -39,4 +47,27 @@ export const icons = {
 export const photos = {
   brandPanel, coverFlowersDesktop, coverFlowersMobile, coverLake, coverLakeDesktop, coverMountainLake, heroMobile,
   moduleThumbnail,
+}
+
+/** The photos that represent one module: the session card cover (mobile, desktop), the side cards and the select thumbnail. */
+export interface ModuleArt {
+  cover: string
+  coverDesktop: string
+  side: string
+  thumbnail: string
+}
+
+const moduleArtSets: ModuleArt[] = [
+  { cover: coverLake, coverDesktop: coverLakeDesktop, side: coverMountainLake, thumbnail: moduleThumbnail },
+  { cover: coverForestLake, coverDesktop: coverForestLakeDesktop, side: coverForestLakeSide, thumbnail: thumbForestLake },
+  { cover: coverLakeTree, coverDesktop: coverLakeTreeDesktop, side: coverLakeTreeSide, thumbnail: thumbLakeTree },
+]
+
+// Decoration only. The seeded modules get one photo each; any other module gets one picked from its code.
+const byCode: Record<string, number> = { SAAD5001: 0, MIT5002: 1, ASE5003: 2 }
+
+export function moduleArt(moduleCode: string | undefined): ModuleArt {
+  if (!moduleCode) return moduleArtSets[0]!
+  const index = byCode[moduleCode] ?? [...moduleCode].reduce((sum, c) => sum + c.charCodeAt(0), 0) % moduleArtSets.length
+  return moduleArtSets[index]!
 }

@@ -1,4 +1,4 @@
-import { icons, photos } from '../assets'
+import { icons } from '../assets'
 import type { AttendanceSummary } from '../api/attendance'
 import CoverCard from './CoverCard'
 import Dialog from './Dialog'
@@ -17,9 +17,9 @@ export function Figure({ summary }: { summary: AttendanceSummary }) {
 }
 
 /** Desktop side card on Register: "This module so far". */
-export function ModuleSummaryCard({ summary, onView }: { summary: AttendanceSummary; onView: () => void }) {
+export function ModuleSummaryCard({ summary, cover, onView }: { summary: AttendanceSummary; cover: string; onView: () => void }) {
   return (
-    <CoverCard cover={photos.coverMountainLake} className="module-summary" aria-labelledby="module-summary-title">
+    <CoverCard cover={cover} className="module-summary" aria-labelledby="module-summary-title">
       <h2 id="module-summary-title" className="summary__label">This module so far</h2>
       <Figure summary={summary} />
       <p className="summary__text">{attendedText(summary)}</p>

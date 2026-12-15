@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { icons, photos } from '../assets'
+import { icons, moduleArt, photos } from '../assets'
 import {
   getModuleAttendance, getMyModules, getNextSession, getOpenRegistration, register,
   type AttendanceStatus, type AttendanceSummary, type OpenRegistration, type SessionWithModule,
@@ -18,8 +18,8 @@ import { LoadingState, ProblemState } from '../components/States'
 type View =
   | { kind: 'loading' }
   | { kind: 'unavailable' }
-  | { kind: 'form'; open: OpenRegistration; moduleTitle: string }
-  | { kind: 'recorded'; open: OpenRegistration; moduleTitle: string; status: AttendanceStatus; recordedAt: string | null; already: boolean }
+  | { kind: 'form'; open: OpenRegistration; moduleTitle: string; moduleCode?: string }
+  | { kind: 'recorded'; open: OpenRegistration; moduleTitle: string; moduleCode?: string; status: AttendanceStatus; recordedAt: string | null; already: boolean }
   | { kind: 'nothing'; next: SessionWithModule | null }
   | { kind: 'closed' }
 
@@ -34,6 +34,7 @@ function RegisterPage() {
   const desktop = useIsDesktop()
   const [view, setView] = useState<View>({ kind: 'loading' })
   const [summary, setSummary] = useState<AttendanceSummary | null>(null)
+  const [summaryCode, setSummaryCode] = useState<string | undefined>(undefined)
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
@@ -49,13 +50,17 @@ function RegisterPage() {
   const load = useCallback(async () => {
     const [open, modules] = await Promise.all([getOpenRegistration(), getMyModules()])
     const titleOf = (id: string) => modules.data?.find((m) => m.id === id)?.title ?? ''
-    loadSummary(open.status === 200 && open.data ? open.data.session.moduleOccurrenceId : modules.data?.[0]?.id)
+    const codeOf = (id: string | undefined) => modules.data?.find((m) => m.id === id)?.moduleCode
+    const summaryModule = open.status === 200 && open.data ? open.data.session.moduleOccurrenceId : modules.data?.[0]?.id
+    setSummaryCode(codeOf(summaryModule))
+    loadSummary(summaryModule)
 
     if (open.status === 200 && open.data) {
       const moduleTitle = titleOf(open.data.session.moduleOccurrenceId)
+      const moduleCode = codeOf(open.data.session.moduleOccurrenceId)
       setView(open.data.status === 'NotRecorded'
-        ? { kind: 'form', open: open.data, moduleTitle }
-        : { kind: 'recorded', open: open.data, moduleTitle, status: open.data.status, recordedAt: null, already: true })
+        ? { kind: 'form', open: open.data, moduleTitle, moduleCode }
+        : { kind: 'recorded', open: open.data, moduleTitle, moduleCode, status: open.data.status, recordedAt: null, already: true })
     } else if (open.status === 204) {
       const next = await getNextSession()
       setView({ kind: 'nothing', next: next.status === 200 ? next.data : null })
@@ -113,14 +118,13 @@ function RegisterPage() {
   if (view.kind === 'unavailable') return <ProblemState title="Register attendance" kind="unavailable" onRetry={() => { setView({ kind: 'loading' }); void load() }} />
 
   const goAttendance = () => navigate('/attendance')
-  const coverWide = desktop ? photos.coverLakeDesktop : photos.coverLake
 
   let main
   if (view.kind === 'form') {
     const { session, hasExtraTime, status } = view.open
     main = (
       <>
-        <CoverCard cover={coverWide} className="session-card" aria-labelledby="session-title">
+        <CoverCard cover={desktop ? moduleArt(view.moduleCode).coverDesktop : moduleArt(view.moduleCode).cover} className="session-card" aria-labelledby="session-title">
           <div className="session-card__status">
             <StatusBadge kind="InProgress" />
             <span className="your-attendance">Your attendance: <StatusBadge kind={status} /></span>
@@ -222,7 +226,7 @@ function RegisterPage() {
         </div>
         {desktop && summary && (
           <aside className="side-column" aria-label="Module summary">
-            <ModuleSummaryCard summary={summary} onView={goAttendance} />
+            <ModuleSummaryCard summary={summary} cover={moduleArt(summaryCode).side} onView={goAttendance} />
           </aside>
         )}
       </div>

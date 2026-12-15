@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { icons, photos } from '../assets'
+import { icons, moduleArt } from '../assets'
 import { getCodeDisplay, getCurrentTeachingSession, type CodeDisplay, type SessionWithModule } from '../api/attendance'
 import Button from '../components/Button'
 import CoverCard from '../components/CoverCard'
@@ -106,7 +106,7 @@ function TutorPage() {
         </section>
       </div>
       <aside className="tutor__side" aria-label="Registered count">
-        <CoverCard cover={photos.coverMountainLake} className="count-card" aria-labelledby="count-title">
+        <CoverCard cover={moduleArt(current.moduleCode).side} className="count-card" aria-labelledby="count-title">
           <h2 id="count-title" className="summary__label">Registered so far</h2>
           {display && (
             <>

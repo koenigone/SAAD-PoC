@@ -184,15 +184,26 @@ test('choosing another module shows its own figure and sessions', async ({ brows
   const ben = await signIn(browser, users.ben, mobile)
   await ben.getByRole('link', { name: 'My attendance', exact: true }).click()
   const select = ben.getByLabel('Module')
-  await expect(select.locator('option')).toHaveText(['Database Systems', 'Human-Computer Interaction', 'Software Architecture and Design'])
+  await expect(select.locator('option')).toHaveText(['Applied Software Engineering', 'Management of IT Systems', 'Software Architecture and Design'])
 
-  await select.selectOption({ label: 'Database Systems' })
+  // Each module has its own photo.
+  const thumb = ben.locator('.module-select__thumb')
+  const pictures = new Set<string | null>()
+
+  await select.selectOption({ label: 'Management of IT Systems' })
   await expect(ben.getByText('100%')).toBeVisible()
   await expect(ben.locator('.session-row__title').first()).toHaveText('Lecture')
+  pictures.add(await thumb.getAttribute('src'))
 
-  await select.selectOption({ label: 'Human-Computer Interaction' })
+  await select.selectOption({ label: 'Applied Software Engineering' })
   await expect(ben.getByText('60%')).toBeVisible()
   await expect(ben.getByText('Non-compliant')).toBeVisible()
   await expect(ben.locator('.session-row__title').first()).toHaveText('Seminar')
+  pictures.add(await thumb.getAttribute('src'))
+
+  await select.selectOption({ label: 'Software Architecture and Design' })
+  await expect(ben.locator('.session-row__title').first()).toHaveText('Practical - Group A')
+  pictures.add(await thumb.getAttribute('src'))
+  expect(pictures.size).toBe(3)
   await expectNoAxeViolations(ben, 'my attendance, second module')
 })

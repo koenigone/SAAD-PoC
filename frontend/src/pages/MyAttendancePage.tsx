@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { icons, photos } from '../assets'
+import { icons, moduleArt } from '../assets'
 import { getModuleAttendance, getMyModules, type ModuleAttendanceView, type ModuleInfo } from '../api/attendance'
 import CoverCard from '../components/CoverCard'
 import SessionRow from '../components/SessionRow'
@@ -42,6 +42,7 @@ function MyAttendancePage() {
   }
 
   const s = view?.summary
+  const art = moduleArt(modules.find((m) => m.id === moduleId)?.moduleCode)
   const sessions = view ? [...view.sessions].reverse() : []
 
   return (
@@ -50,7 +51,7 @@ function MyAttendancePage() {
       <div className="module-select">
         <label htmlFor="module">Module</label>
         <div className="module-select__box">
-          <img className="module-select__thumb" src={photos.moduleThumbnail} alt="" />
+          <img className="module-select__thumb" src={art.thumbnail} alt="" />
           <select id="module" value={moduleId} onChange={(e) => {
             // Choosing the module already shown changes nothing (otherwise it would wait for a load that never starts).
             if (e.target.value === moduleId) return
@@ -67,7 +68,7 @@ function MyAttendancePage() {
         <p role="status" className="summary__label">Loading…</p>
       ) : (
         <div className="attendance-columns">
-          <CoverCard cover={photos.coverMountainLake} className="summary" aria-labelledby="summary-title">
+          <CoverCard cover={art.side} className="summary" aria-labelledby="summary-title">
             <h2 id="summary-title" className="summary__label">Attendance this semester</h2>
             <Figure summary={s} />
             <div className="progress" aria-hidden="true">

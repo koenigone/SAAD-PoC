@@ -30,6 +30,7 @@ export interface ModuleInfo {
 export interface SessionWithModule {
   session: Session
   moduleTitle: string
+  moduleCode: string
 }
 
 export interface OpenRegistration {
