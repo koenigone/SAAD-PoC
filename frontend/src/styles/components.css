@@ -114,6 +114,18 @@
   cursor: pointer;
 }
 
+.header-account { display: flex; align-items: center; gap: 16px; }
+.header-signout {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--color-on-dark);
+  font: var(--text-body-small);
+  text-decoration: underline;
+  text-underline-position: from-font;
+  cursor: pointer;
+}
+
 /* User menu (sign out) */
 .user-menu { position: relative; }
 .user-menu__button { display: block; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }

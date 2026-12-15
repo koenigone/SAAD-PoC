@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { currentCode, desktop, enterCode, expectNoAxeViolations, mobile, signIn, users } from './helpers'
+import { currentCode, desktop, enterCode, expectNoAxeViolations, mobile, password, signIn, users } from './helpers'
 
 test('sign-in screen at mobile and desktop', async ({ browser }) => {
   for (const viewport of [mobile, desktop]) {
@@ -143,4 +143,39 @@ test('layout reflows without sideways scrolling at 320 px (400% zoom) and 640 px
   const tutor = await signIn(browser, users.sam, { width: 320, height: 800 })
   await expect(tutor.locator('.code-panel__code')).toBeVisible()
   expect(await tutor.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+})
+
+test('signing out lets another user sign in on the same browser', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: desktop })
+  const page = await context.newPage()
+  const signInAs = async (username: string) => {
+    await page.getByRole('button', { name: 'Sign in with university account' }).click()
+    // The sign-in form always shows (prompt=login), even while a Keycloak session exists.
+    await page.fill('#username', username)
+    await page.fill('#password', password())
+    await page.click('#kc-login')
+    await expect(page.locator('main h1')).toBeVisible()
+  }
+
+  await page.goto('/')
+  await signInAs(users.sam)
+  await expect(page.getByText('Dr Sam Patel - Tutor')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
+
+  await signInAs(users.ben)
+  await expect(page.getByText('Ben Taylor - Student')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Register attendance' })).toBeVisible()
+
+  // Reloading loses the in-memory tokens. Signing in again still asks for the password,
+  // and Keycloak's "Restart login" lets a different user sign in.
+  await page.reload()
+  await page.getByRole('button', { name: 'Sign in with university account' }).click()
+  await expect(page.locator('#password')).toBeVisible()
+  await page.getByRole('button', { name: 'Restart login' }).click()
+  await page.fill('#username', users.chloe)
+  await page.fill('#password', password())
+  await page.click('#kc-login')
+  await expect(page.getByText('Chloe Evans - Student')).toBeVisible()
 })

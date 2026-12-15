@@ -12,6 +12,9 @@ const studentTabs: { route: Route; label: string; active: string; inactive: stri
   { route: '/attendance', label: 'My attendance', active: icons.chartActive, inactive: icons.chartInactive },
 ]
 
+/** Ends the Keycloak session too, so the next sign-in can be a different user. */
+const signOut = () => void userManager.signoutRedirect()
+
 function go(event: React.MouseEvent<HTMLAnchorElement>, route: Route) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
   event.preventDefault()
@@ -50,7 +53,7 @@ function UserMenu({ trigger }: { trigger: ReactNode }) {
       </button>
       {open && (
         <div id={menuId} className="user-menu__list">
-          <Button onClick={() => void userManager.signoutRedirect()}>Sign out</Button>
+          <Button onClick={signOut}>Sign out</Button>
         </div>
       )}
     </div>
@@ -67,7 +70,10 @@ function AppChrome({ me, role, route, children }: { me: UserProfile; role: 'Stud
         <a className="skip-link" href="#main">Skip to main content</a>
         <header className="header">
           <span className="brand"><img src={icons.shield28} alt="" />Attendance Monitoring</span>
-          <UserMenu trigger={<span className="header-user">{me.displayName} - {role}<span className="visually-hidden">, account menu</span></span>} />
+          <div className="header-account">
+            <span className="header-user">{me.displayName} - {role}</span>
+            <button type="button" className="header-signout" onClick={signOut}>Sign out</button>
+          </div>
         </header>
         {role === 'Student' && (
           <nav className="nav" aria-label="Main">

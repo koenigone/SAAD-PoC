@@ -21,6 +21,7 @@ function connectionString(): string {
 }
 
 export default function globalSetup() {
+  if (process.env.E2E_SKIP_RESET) return
   const parts = Object.fromEntries(
     connectionString().split(';').filter(Boolean).map((kv) => {
       const i = kv.indexOf('=')

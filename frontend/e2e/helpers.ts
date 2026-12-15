@@ -15,7 +15,7 @@ export const users = {
 }
 
 // The local test password comes from the git-ignored secrets file (or E2E_PASSWORD), never from the repository.
-function password(): string {
+export function password(): string {
   if (process.env.E2E_PASSWORD) return process.env.E2E_PASSWORD
   const file = path.resolve(import.meta.dirname, '..', '..', '.tools', 'poc-secrets.json')
   return JSON.parse(readFileSync(file, 'utf8')).testUserPassword

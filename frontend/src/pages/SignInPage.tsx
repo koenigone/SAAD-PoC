@@ -31,7 +31,8 @@ function SignInPage({ problem }: { problem?: string }) {
             onClick={() => {
               if (busy) return
               setBusy(true)
-              void userManager.signinRedirect().catch(() => setBusy(false))
+              // prompt=login: always show the sign-in form, so a left-over university session is not reused without asking.
+              void userManager.signinRedirect({ prompt: 'login' }).catch(() => setBusy(false))
             }}
           >
             Sign in with university account
