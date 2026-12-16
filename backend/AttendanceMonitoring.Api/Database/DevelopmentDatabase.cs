@@ -22,5 +22,10 @@ internal static class DevelopmentDatabase
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(seedSql, connection);
         await command.ExecuteNonQueryAsync();
+
+        // The seed may just have moved the class in progress to now. Prepare it here, so its code and entries
+        // exist whether the Worker's first run came before or after this (it only looks ahead from its last run).
+        var now = app.Services.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
+        await app.Services.GetRequiredService<SessionLifecycleJob>().PrepareSessionsInProgress(now);
     }
 }

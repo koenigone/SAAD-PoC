@@ -69,6 +69,15 @@ internal sealed class TestData : IAsyncDisposable
 
     private List<Guid> LateStudents { get; } = [];
 
+    public async Task<bool> HasCodeAsync()
+    {
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand("SELECT count(*) FROM attendance.session_codes WHERE session_id = @s", connection);
+        command.Parameters.AddWithValue("s", SessionId);
+        return (long)(await command.ExecuteScalarAsync())! == 1;
+    }
+
     public Task SetStatusAsync(Guid studentId, string status) =>
         ExecuteAsync($"UPDATE attendance.attendance_records SET status = '{status}' WHERE session_id = '{SessionId}' AND student_id = '{studentId}'");
 

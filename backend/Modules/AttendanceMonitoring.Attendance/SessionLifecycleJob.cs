@@ -43,6 +43,22 @@ public sealed class SessionLifecycleJob(IServiceScopeFactory scopes, ILogger<Ses
         lastRun = now;
     }
 
+    /// <summary>
+    /// Development only: prepares the sessions in progress now. The development seed moves the class in progress
+    /// to the present when the API starts; if the Worker's first run went by before that, Run never sees it
+    /// (it only looks ahead from lastRun), so the API calls this after seeding. Safe to repeat, like Run.
+    /// </summary>
+    public async Task PrepareSessionsInProgress(DateTime now, CancellationToken cancellationToken = default)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var academic = scope.ServiceProvider.GetRequiredService<IAcademicStructureQuery>();
+        var db = scope.ServiceProvider.GetRequiredService<AttendanceDbContext>();
+        foreach (var session in await academic.GetSessionsInProgress(now, cancellationToken))
+        {
+            await PrepareSession(db, academic, session, cancellationToken);
+        }
+    }
+
     /// <summary>Adds the SessionCode and a NotRecorded entry per student, skipping any that exist.</summary>
     internal async Task PrepareSession(
         AttendanceDbContext db, IAcademicStructureQuery academic, Session session, CancellationToken cancellationToken)
