@@ -1,9 +1,10 @@
-namespace AttendanceMonitoring.AcademicStructure.Data;
-
-/// <summary>academic.enrolments: imported from the Student Record System.</summary>
-internal sealed class Enrolment
+namespace AttendanceMonitoring.AcademicStructure.Data
 {
-    public Guid ModuleOccurrenceId { get; set; }
-    public Guid StudentId { get; set; }
-    public string? TeachingGroup { get; set; }
+    // academic.enrolments: imported from the student record system
+    internal sealed class Enrolment
+    {
+        public Guid ModuleOccurrenceId { get; set; }
+        public Guid StudentId { get; set; }
+        public string? TeachingGroup { get; set; }
+    }
 }

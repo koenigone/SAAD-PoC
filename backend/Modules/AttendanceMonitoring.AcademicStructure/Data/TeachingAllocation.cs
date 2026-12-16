@@ -1,8 +1,9 @@
-namespace AttendanceMonitoring.AcademicStructure.Data;
-
-/// <summary>academic.teaching_allocations: imported from the Staff Allocation System.</summary>
-internal sealed class TeachingAllocation
+namespace AttendanceMonitoring.AcademicStructure.Data
 {
-    public Guid SessionId { get; set; }
-    public Guid StaffId { get; set; }
+    // academic.teaching_allocations: imported from the staff allocation system
+    internal sealed class TeachingAllocation
+    {
+        public Guid SessionId { get; set; }
+        public Guid StaffId { get; set; }
+    }
 }

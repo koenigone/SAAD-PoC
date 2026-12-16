@@ -1,11 +1,12 @@
-namespace AttendanceMonitoring.AcademicStructure.Data;
-
-/// <summary>academic.module_occurrences: imported from the Student Record System.</summary>
-internal sealed class ModuleOccurrence
+namespace AttendanceMonitoring.AcademicStructure.Data
 {
-    public Guid Id { get; set; }
-    public string ModuleCode { get; set; } = "";
-    public string Title { get; set; } = "";
-    public string AcademicYear { get; set; } = "";
-    public short Semester { get; set; }
+    // academic.module_occurrences: imported from the student record system
+    internal sealed class ModuleOccurrence
+    {
+        public Guid Id { get; set; }
+        public string ModuleCode { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string AcademicYear { get; set; } = string.Empty;
+        public short Semester { get; set; }
+    }
 }
