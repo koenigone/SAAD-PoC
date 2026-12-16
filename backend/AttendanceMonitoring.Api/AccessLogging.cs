@@ -1,19 +1,26 @@
-namespace AttendanceMonitoring.Api;
-
-/// <summary>
-/// Logs every 401 and 403 with the user's ID and the route only (Table 6, OWASP A09):
-/// no codes, tokens, names or emails.
-/// </summary>
-internal sealed class AccessLogging(RequestDelegate next, ILogger<AccessLogging> logger)
+namespace AttendanceMonitoring.Api
 {
-    public async Task InvokeAsync(HttpContext context)
+    // logs every 401 and 403 with the user's id and the route only (table 6, OWASP A09): no codes, tokens, names or emails
+    internal sealed class AccessLogging
     {
-        await next(context);
+        private readonly RequestDelegate _next;
+        private readonly ILogger<AccessLogging> _logger;
 
-        if (context.Response.StatusCode is StatusCodes.Status401Unauthorized or StatusCodes.Status403Forbidden)
+        public AccessLogging(RequestDelegate next, ILogger<AccessLogging> logger)
         {
-            logger.LogWarning("Access refused with {StatusCode} for user {UserId} on {Method} {Path}",
-                context.Response.StatusCode, context.User.GetUserId(), context.Request.Method, context.Request.Path);
+            _next = next;
+            _logger = logger;
+        }
+
+        public async Task InvokeAsync(HttpContext context)
+        {
+            await _next(context);
+
+            if (context.Response.StatusCode is StatusCodes.Status401Unauthorized or StatusCodes.Status403Forbidden)
+            {
+                _logger.LogWarning("Access refused with {StatusCode} for user {UserId} on {Method} {Path}",
+                    context.Response.StatusCode, context.User.GetUserId(), context.Request.Method, context.Request.Path);
+            }
         }
     }
 }

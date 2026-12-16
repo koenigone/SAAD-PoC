@@ -1,26 +1,38 @@
 using AttendanceMonitoring.Attendance;
 
-namespace AttendanceMonitoring.Worker;
-
-/// <summary>Calls SessionLifecycleJob.Run(now) at start-up and then every minute (Figure 8).</summary>
-internal sealed class SessionLifecycleTimer(SessionLifecycleJob job, TimeProvider clock, ILogger<SessionLifecycleTimer> logger)
-    : BackgroundService
+namespace AttendanceMonitoring.Worker
 {
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    // calls SessionLifecycleJob.Run(now) at start up and then every minute (figure 8)
+    internal sealed class SessionLifecycleTimer : BackgroundService
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1), clock);
-        do
+        private readonly SessionLifecycleJob _job;
+        private readonly TimeProvider _clock;
+        private readonly ILogger<SessionLifecycleTimer> _logger;
+
+        public SessionLifecycleTimer(SessionLifecycleJob job, TimeProvider clock, ILogger<SessionLifecycleTimer> logger)
         {
-            try
-            {
-                await job.Run(clock.GetUtcNow().UtcDateTime, stoppingToken);
-            }
-            catch (Exception e) when (e is not OperationCanceledException)
-            {
-                // Logged without personal data; the next run catches up from lastRun.
-                logger.LogError(e, "Session lifecycle run failed");
-            }
+            _job = job;
+            _clock = clock;
+            _logger = logger;
         }
-        while (await timer.WaitForNextTickAsync(stoppingToken));
+
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1), _clock);
+
+            do
+            {
+                try
+                {
+                    await _job.Run(_clock.GetUtcNow().UtcDateTime, stoppingToken);
+                }
+                catch (Exception e) when (e is not OperationCanceledException)
+                {
+                    // logged without personal data, the next run catches up from lastRun
+                    _logger.LogError(e, "Session lifecycle run failed");
+                }
+            }
+            while (await timer.WaitForNextTickAsync(stoppingToken));
+        }
     }
 }
