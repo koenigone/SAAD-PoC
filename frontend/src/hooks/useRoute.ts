@@ -14,11 +14,13 @@ const useRoute = (): Route => {
   }, getCurrentRoute);
 };
 
-export const navigate = (to: Route, replace = false) => {
-  if (window.location.pathname === to) return;
+// moduleId opens My attendance on that module (?module=...)
+export const navigate = (to: Route, replace = false, moduleId?: string) => {
+  const url = moduleId ? `${to}?module=${encodeURIComponent(moduleId)}` : to;
+  if (window.location.pathname + window.location.search === url) return;
 
-  if (replace) window.history.replaceState({}, '', to);
-  else window.history.pushState({}, '', to);
+  if (replace) window.history.replaceState({}, '', url);
+  else window.history.pushState({}, '', url);
 
   window.dispatchEvent(new PopStateEvent('popstate'));
 };

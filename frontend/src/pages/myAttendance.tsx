@@ -18,14 +18,17 @@ const MyAttendance = () => {
   const [problem, setProblem] = useState(false);
   const [help, setHelp] = useState(false);
 
-  // select the first module when the page opens
+  // select the module named in the address (?module=...), otherwise the first one
   useEffect(() => {
     const loadModules = async () => {
       const { ok, data } = await getMyModules();
       if (!ok || !data) return setProblem(true);
 
+      const requested = new URLSearchParams(window.location.search).get('module');
+      const selected = data.find(m => m.id === requested) ?? data[0];
+
       setModules(data);
-      if (data[0]) setModuleId(data[0].id);
+      if (selected) setModuleId(selected.id);
     };
 
     void loadModules();
@@ -49,6 +52,7 @@ const MyAttendance = () => {
 
     setView(null);
     setModuleId(e.target.value);
+    window.history.replaceState({}, '', `/attendance?module=${encodeURIComponent(e.target.value)}`);
   };
 
   if (problem)

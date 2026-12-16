@@ -207,3 +207,20 @@ test('choosing another module shows its own figure and sessions', async ({ brows
   expect(pictures.size).toBe(3)
   await expectNoAxeViolations(ben, 'my attendance, second module')
 })
+
+test('view my attendance from the module summary opens that module, not the first in the list', async ({ browser }) => {
+  const amira = await signIn(browser, users.amira, desktop)
+  const summary = amira.getByRole('complementary', { name: 'Module summary' })
+  await expect(summary).toBeVisible()
+  await summary.getByRole('button', { name: 'View my attendance' }).click()
+
+  await expect(amira.getByRole('heading', { level: 1, name: 'My attendance' })).toBeVisible()
+  await expect(amira).toHaveURL(/\/attendance\?module=00000000-0000-0000-0000-000000000401$/)
+  await expect(amira.getByLabel('Module').locator('option:checked')).toHaveText('Software Architecture and Design')
+  await expect(amira.locator('.session-row__title').first()).toHaveText('Practical - Group A')
+
+  // Choosing another module here updates the address to match.
+  await amira.getByLabel('Module').selectOption({ label: 'Applied Software Engineering' })
+  await expect(amira.locator('.session-row__title').first()).toHaveText('Seminar')
+  await expect(amira).not.toHaveURL(/module=00000000-0000-0000-0000-000000000401/)
+})

@@ -44,6 +44,7 @@ const Register = () => {
   const [view, setView] = useState<View>({ kind: 'loading' });
   const [summary, setSummary] = useState<AttendanceSummary | null>(null);
   const [summaryCode, setSummaryCode] = useState<string | undefined>(undefined);
+  const [summaryModuleId, setSummaryModuleId] = useState<string | undefined>(undefined);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -67,6 +68,7 @@ const Register = () => {
       const currentModule = modules.data?.find(item => item.id === moduleId);
 
       setSummaryCode(currentModule?.moduleCode);
+      setSummaryModuleId(moduleId);
       if (moduleId) void loadSummary(moduleId);
 
       if (open) {
@@ -97,7 +99,8 @@ const Register = () => {
 
   const handleRetry = () => setView({ kind: 'loading' });
 
-  const handleViewAttendance = () => navigate('/attendance');
+  // open My attendance on the module this page is about, not the first in the list
+  const handleViewAttendance = () => navigate('/attendance', false, summaryModuleId);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
