@@ -1,0 +1,55 @@
+﻿
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_duration{step:open}
+    ✓ 'p(95)<2000' p(95)=2.5ms
+
+    http_req_duration{step:register}
+    ✓ 'p(95)<2000' p(95)=4.33ms
+
+    http_req_duration{step:report}
+    ✓ 'p(95)<5000' p(95)=2.33ms
+
+    http_req_failed{step:register}
+    ✓ 'rate==0' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1200    16.763444/s
+    checks_succeeded...: 100.00% 1200 out of 1200
+    checks_failed......: 0.00%   0 out of 1200
+
+    ✓ open: 200 with the session in progress
+    ✓ open: no server error
+    ✓ register: 200 Recorded, Present
+    ✓ register: no server error
+    ✓ report: 200 with a percentage
+    ✓ report: no server error
+
+    HTTP
+    http_req_duration..............: min=498.7µs med=2.99ms avg=5.75ms p(90)=16.02ms p(95)=18.05ms p(99)=21.46ms max=39.12ms
+      { expected_response:true }...: min=498.7µs med=2.99ms avg=5.75ms p(90)=16.02ms p(95)=18.05ms p(99)=21.46ms max=39.12ms
+      { step:open }................: min=502.2µs med=1.5ms  avg=1.81ms p(90)=2.11ms  p(95)=2.5ms   p(99)=3.5ms   max=32.56ms
+      { step:register }............: min=2ms     med=3ms    avg=3.16ms p(90)=4ms     p(95)=4.33ms  p(99)=5ms     max=5.19ms 
+      { step:report }..............: min=504µs   med=1.5ms  avg=1.64ms p(90)=2ms     p(95)=2.33ms  p(99)=2.85ms  max=28.87ms
+    http_req_failed................: 0.00%  0 out of 1406
+      { step:register }............: 0.00%  0 out of 200
+    http_reqs......................: 1406   19.641168/s
+
+    EXECUTION
+    iteration_duration.............: min=3.64s   med=34.44s avg=34.5s  p(90)=57.57s  p(95)=1m1s    p(99)=1m3s    max=1m5s   
+    iterations.....................: 200    2.793907/s
+    vus............................: 1      min=0         max=200
+    vus_max........................: 200    min=200       max=200
+
+    NETWORK
+    data_received..................: 3.1 MB 44 kB/s
+    data_sent......................: 1.8 MB 25 kB/s
+
+
+

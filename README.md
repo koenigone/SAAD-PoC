@@ -13,7 +13,9 @@ Proof of concept for the Attendance Monitoring System designed in my Software Ar
 | `backend/Modules/AttendanceMonitoring.Attendance` | Attendance module |
 | `backend/Modules/AttendanceMonitoring.AnalyticsReporting` | Analytics & Reporting module |
 | `frontend` | React + TypeScript single-page app (Vite) |
-| `tests/AttendanceMonitoring.Tests` | xUnit tests (k6 and Playwright tests are added later under `tests/`) |
+| `tests/AttendanceMonitoring.Tests` | xUnit unit and integration tests |
+| `frontend/e2e` | Playwright journeys with axe accessibility checks |
+| `tests/load` | k6 load test for NFR02 (Register peak) |
 
 Module references are one-way (no cycles): Academic Structure ← Identity & Access ← Attendance ← Analytics & Reporting. The API and the Worker reference all the modules they host; the Worker runs only `SessionLifecycleJob`.
 
@@ -87,6 +89,18 @@ dotnet test AttendanceMonitoring.slnx
 ```
 
 Unit tests cover the attendance summary rules and the rotating code (RFC 6238 test vectors, expiry, extra steps). Integration tests run against the real PostgreSQL database: constraints, access (401/403), `SessionLifecycleJob`, every registration outcome, the 429 limit, concurrent requests, error responses and logging. They create their own module and session and remove them afterwards.
+
+Browser journeys with axe accessibility checks (the PoC must be running on 5173):
+
+```powershell
+cd frontend; npx playwright test
+```
+
+NFR02 load test with k6 (the PoC must be running; see [tests/load/README.md](tests/load/README.md)):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\load\run-register-peak.ps1
+```
 
 ## Configuration
 
