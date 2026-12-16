@@ -1,20 +1,27 @@
 using AttendanceMonitoring.IdentityAccess.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace AttendanceMonitoring.IdentityAccess;
-
-internal sealed class UserProfileQuery(IdentityAccessDbContext db) : IUserProfileQuery
+namespace AttendanceMonitoring.IdentityAccess
 {
-    public async Task<UserProfile?> GetProfile(Guid userId, CancellationToken cancellationToken = default)
+    internal sealed class UserProfileQuery : IUserProfileQuery
     {
-        var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, cancellationToken);
-        if (user is null)
+        private readonly IdentityAccessDbContext _db;
+
+        public UserProfileQuery(IdentityAccessDbContext db)
         {
-            return null;
+            _db = db;
         }
 
-        var roles = await db.RoleAssignments.AsNoTracking()
-            .Where(a => a.UserId == userId).Select(a => a.Role).Distinct().ToListAsync(cancellationToken);
-        return new UserProfile(user.Id, user.UniversityId, user.DisplayName, roles);
+        // the signed in user's name, university id and roles
+        public async Task<UserProfile?> GetProfile(Guid userId, CancellationToken cancellationToken = default)
+        {
+            var user = await _db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, cancellationToken);
+            if (user == null) return null; // not known to the attendance system
+
+            var roles = await _db.RoleAssignments.AsNoTracking()
+                .Where(a => a.UserId == userId).Select(a => a.Role).Distinct().ToListAsync(cancellationToken);
+
+            return new UserProfile(user.Id, user.UniversityId, user.DisplayName, roles);
+        }
     }
 }
