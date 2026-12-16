@@ -2,59 +2,70 @@ using AttendanceMonitoring.AcademicStructure;
 using AttendanceMonitoring.Attendance;
 using AttendanceMonitoring.IdentityAccess;
 
-namespace AttendanceMonitoring.AnalyticsReporting;
-
-/// <summary>
-/// Works out attendance on request from the other modules' interfaces, so Analytics &amp; Reporting
-/// owns no tables and no stored total can go out of date (ADR02, Figure 7).
-/// </summary>
-internal sealed class AnalyticsService(
-    IAttendanceQuery attendance, IAcademicStructureQuery academic, IAccessPolicy access) : IAttendanceAnalytics
+namespace AttendanceMonitoring.AnalyticsReporting
 {
-    public async Task<ModuleAttendanceView?> GetModuleAttendance(
-        Guid userId, Guid studentId, Guid moduleOccurrenceId, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// works out attendance on request from the other modules' interfaces (ADR02, figure 7)
+    ///
+    /// analytics and reporting owns no tables, so no stored total can go out of date
+    /// </summary>
+    internal sealed class AnalyticsService : IAttendanceAnalytics
     {
-        if (!await access.CanViewAttendanceOf(userId, studentId, cancellationToken))
+        private readonly IAttendanceQuery _attendance;
+        private readonly IAcademicStructureQuery _academic;
+        private readonly IAccessPolicy _access;
+
+        public AnalyticsService(IAttendanceQuery attendance, IAcademicStructureQuery academic, IAccessPolicy access)
         {
-            return null;
+            _attendance = attendance;
+            _academic = academic;
+            _access = access;
         }
 
-        var sessions = await academic.GetHeldSessions(moduleOccurrenceId, cancellationToken);
-        var records = await attendance.GetStudentRecords(studentId, sessions.Select(s => s.Id).ToList(), cancellationToken);
-        var statusBySession = records.ToDictionary(r => r.SessionId, r => r.Status);
+        // the summary and the session rows for one module
+        public async Task<ModuleAttendanceView?> GetModuleAttendance(
+            Guid userId, Guid studentId, Guid moduleOccurrenceId, CancellationToken cancellationToken = default)
+        {
+            if (!await _access.CanViewAttendanceOf(userId, studentId, cancellationToken)) return null; // api answers 403
 
-        // Only sessions the student has an entry for are theirs (other teaching groups have none).
-        var rows = sessions
-            .Where(s => statusBySession.ContainsKey(s.Id))
-            .Select(s => new SessionAttendanceRow(
-                s.Id,
-                s.GroupName is null ? s.Type : $"{s.Type} - Group {s.GroupName}",
-                s.TeachingWeek,
-                s.StartsAt,
-                statusBySession[s.Id]))
-            .ToList();
+            var sessions = await _academic.GetHeldSessions(moduleOccurrenceId, cancellationToken);
+            var records = await _attendance.GetStudentRecords(studentId, sessions.Select(s => s.Id).ToList(), cancellationToken);
+            var statusBySession = records.ToDictionary(r => r.SessionId, r => r.Status);
 
-        return new ModuleAttendanceView(BuildSummary(rows), rows);
+            // only sessions the student has an entry for are theirs (other teaching groups have none)
+            var rows = sessions
+                .Where(s => statusBySession.ContainsKey(s.Id))
+                .Select(s => new SessionAttendanceRow(
+                    s.Id,
+                    s.GroupName == null ? s.Type : $"{s.Type} - Group {s.GroupName}",
+                    s.TeachingWeek,
+                    s.StartsAt,
+                    statusBySession[s.Id]))
+                .ToList();
+
+            return new ModuleAttendanceView(BuildSummary(rows), rows);
+        }
+
+        public async Task<IReadOnlyList<ModuleInfo>?> GetStudentModules(
+            Guid userId, Guid studentId, CancellationToken cancellationToken = default)
+            => await _access.CanViewAttendanceOf(userId, studentId, cancellationToken)
+                ? await _academic.GetStudentModules(studentId, cancellationToken)
+                : null;
+
+        // BR18 to BR20: authorised absence and not recorded are left out, the rest count
+        internal static AttendanceSummary BuildSummary(IEnumerable<SessionAttendanceRow> rows)
+        {
+            var statuses = rows.Select(r => r.Status).ToList();
+            var counted = statuses.Where(s => s is not (AttendanceStatus.AuthorisedAbsence or AttendanceStatus.NotRecorded)).ToList();
+
+            return new AttendanceSummary(
+                Attended: counted.Count(CountsAsAttended),
+                Counted: counted.Count,
+                AuthorisedAbsences: statuses.Count(s => s == AttendanceStatus.AuthorisedAbsence));
+        }
+
+        // BR19: present, late arrival and left early count as attended
+        internal static bool CountsAsAttended(AttendanceStatus status)
+            => status is AttendanceStatus.Present or AttendanceStatus.LateArrival or AttendanceStatus.LeftEarly;
     }
-
-    public async Task<IReadOnlyList<ModuleInfo>?> GetStudentModules(
-        Guid userId, Guid studentId, CancellationToken cancellationToken = default) =>
-        await access.CanViewAttendanceOf(userId, studentId, cancellationToken)
-            ? await academic.GetStudentModules(studentId, cancellationToken)
-            : null;
-
-    /// <summary>BR18 to BR20: Authorised Absence and Not Recorded are left out; the rest count.</summary>
-    internal static AttendanceSummary BuildSummary(IEnumerable<SessionAttendanceRow> rows)
-    {
-        var statuses = rows.Select(r => r.Status).ToList();
-        var counted = statuses.Where(s => s is not (AttendanceStatus.AuthorisedAbsence or AttendanceStatus.NotRecorded)).ToList();
-        return new AttendanceSummary(
-            Attended: counted.Count(CountsAsAttended),
-            Counted: counted.Count,
-            AuthorisedAbsences: statuses.Count(s => s == AttendanceStatus.AuthorisedAbsence));
-    }
-
-    /// <summary>BR19: Present, Late arrival and Left early count as attended.</summary>
-    internal static bool CountsAsAttended(AttendanceStatus status) =>
-        status is AttendanceStatus.Present or AttendanceStatus.LateArrival or AttendanceStatus.LeftEarly;
 }

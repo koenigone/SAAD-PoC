@@ -1,22 +1,21 @@
 using AttendanceMonitoring.Attendance;
 
-namespace AttendanceMonitoring.AnalyticsReporting;
-
-/// <summary>What a student sees for one module (FR03, Figure 5b).</summary>
-public sealed record ModuleAttendanceView(AttendanceSummary Summary, IReadOnlyList<SessionAttendanceRow> Sessions);
-
-public sealed record SessionAttendanceRow(Guid SessionId, string Title, int TeachingWeek, DateTime StartsAt, AttendanceStatus Status);
-
-/// <summary>
-/// Attendance figures for one module. Counted = held sessions minus Authorised Absence and Not Recorded (BR18, BR20).
-/// </summary>
-public sealed record AttendanceSummary(int Attended, int Counted, int AuthorisedAbsences)
+namespace AttendanceMonitoring.AnalyticsReporting
 {
-    public int Threshold { get; } = 75;
+    // what a student sees for one module (FR03, figure 5b)
+    public sealed record ModuleAttendanceView(AttendanceSummary Summary, IReadOnlyList<SessionAttendanceRow> Sessions);
 
-    /// <summary>Whole percent, rounded down so that 74.9% is never shown as 75%.</summary>
-    public int Percentage => Counted == 0 ? 100 : Attended * 100 / Counted;
+    public sealed record SessionAttendanceRow(Guid SessionId, string Title, int TeachingWeek, DateTime StartsAt, AttendanceStatus Status);
 
-    /// <summary>BR14: compliant at 75% or more. With nothing counted yet, nothing has been missed.</summary>
-    public bool IsCompliant => Attended * 100 >= Threshold * Counted;
+    // attendance figures for one module, Counted = held sessions minus authorised absence and not recorded (BR18, BR20)
+    public sealed record AttendanceSummary(int Attended, int Counted, int AuthorisedAbsences)
+    {
+        public int Threshold { get; } = 75;
+
+        // whole percent, rounded down so that 74.9% is never shown as 75%
+        public int Percentage => Counted == 0 ? 100 : Attended * 100 / Counted;
+
+        // BR14: compliant at 75% or more, with nothing counted yet nothing has been missed
+        public bool IsCompliant => Attended * 100 >= Threshold * Counted;
+    }
 }
