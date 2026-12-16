@@ -1,7 +1,7 @@
-import { icons } from '../assets'
-import type { AttendanceStatus } from '../api/attendance'
+import { icons } from '../../assets';
+import type { AttendanceStatus } from '../../types';
 
-export type BadgeKind = AttendanceStatus | 'InProgress' | 'Compliant' | 'NonCompliant'
+export type BadgeKind = AttendanceStatus | 'InProgress' | 'Compliant' | 'NonCompliant';
 
 const badges: Record<BadgeKind, { text: string; icon: string; tone: string }> = {
   Present: { text: 'Present', icon: icons.check, tone: 'present' },
@@ -13,17 +13,21 @@ const badges: Record<BadgeKind, { text: string; icon: string; tone: string }> = 
   InProgress: { text: 'In progress', icon: icons.dot, tone: 'in-progress' },
   Compliant: { text: 'Compliant', icon: icons.check, tone: 'present' },
   NonCompliant: { text: 'Non-compliant', icon: icons.cross, tone: 'absent' },
+};
+
+interface StatusBadgeProps {
+  kind: BadgeKind;
 }
 
-/** Status shown by icon and text, never by colour alone (BR22). */
-function StatusBadge({ kind }: { kind: BadgeKind }) {
-  const badge = badges[kind]
+const StatusBadge = ({ kind }: StatusBadgeProps) => {
+  const badge = badges[kind];
+
   return (
     <span className={`badge badge--${badge.tone}`}>
       <img src={badge.icon} alt="" width={16} height={16} />
       {badge.text}
     </span>
-  )
-}
+  );
+};
 
-export default StatusBadge
+export default StatusBadge;

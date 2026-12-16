@@ -1,26 +1,26 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react';
+import type { Route } from '../types';
 
-export type Route = '/register' | '/attendance' | '/tutor' | '/'
+const getCurrentRoute = (): Route => {
+  const path = window.location.pathname;
+  return path === '/register' || path === '/attendance' || path === '/tutor' ? path : '/';
+};
 
-function current(): Route {
-  const path = window.location.pathname
-  return path === '/register' || path === '/attendance' || path === '/tutor' ? path : '/'
-}
+// keep the page in sync with the back and forward buttons
+const useRoute = (): Route => {
+  return useSyncExternalStore(onChange => {
+    window.addEventListener('popstate', onChange);
+    return () => window.removeEventListener('popstate', onChange);
+  }, getCurrentRoute);
+};
 
-/** A tiny router over the browser history; no package needed for four routes. */
-export function useRoute(): Route {
-  return useSyncExternalStore(
-    (onChange) => {
-      window.addEventListener('popstate', onChange)
-      return () => window.removeEventListener('popstate', onChange)
-    },
-    current,
-  )
-}
+export const navigate = (to: Route, replace = false) => {
+  if (window.location.pathname === to) return;
 
-export function navigate(to: Route, replace = false) {
-  if (window.location.pathname === to) return
-  if (replace) window.history.replaceState({}, '', to)
-  else window.history.pushState({}, '', to)
-  window.dispatchEvent(new PopStateEvent('popstate'))
-}
+  if (replace) window.history.replaceState({}, '', to);
+  else window.history.pushState({}, '', to);
+
+  window.dispatchEvent(new PopStateEvent('popstate'));
+};
+
+export default useRoute;

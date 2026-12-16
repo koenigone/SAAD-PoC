@@ -1,4 +1,4 @@
-/* Design tokens from the Figma file (variables and text styles). Every colour, font and size lives here. */
+/* colours and typography */
 :root {
   --color-navy: #262626;
   --color-primary: #262626;
@@ -25,7 +25,7 @@
 
   --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Text styles: size / line height / weight */
+  /* font size, line height and weight */
   --text-heading-xl: 700 32px/40px var(--font-family);
   --text-heading-l: 700 24px/32px var(--font-family);
   --text-heading-m: 600 18px/26px var(--font-family);

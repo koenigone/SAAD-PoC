@@ -1,10 +1,6 @@
-import { InMemoryWebStorage, UserManager, WebStorageStateStore } from 'oidc-client-ts'
+import { InMemoryWebStorage, UserManager, WebStorageStateStore } from 'oidc-client-ts';
 
-/**
- * Sign-in with OpenID Connect, authorisation code flow with PKCE (ADR04, Table 6),
- * against Keycloak standing in for the University Identity Provider.
- * Tokens are kept in memory only, never in localStorage.
- */
+// keep tokens in memory so they're cleared on refresh
 export const userManager = new UserManager({
   authority: import.meta.env.VITE_OIDC_AUTHORITY ?? 'http://localhost:8180/realms/attendance',
   client_id: import.meta.env.VITE_OIDC_CLIENT_ID ?? 'attendance-web',
@@ -14,18 +10,18 @@ export const userManager = new UserManager({
   scope: 'openid profile',
   userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),
   automaticSilentRenew: true,
-})
+});
 
-let returning: Promise<void> | null = null
+let returning: Promise<void> | null = null;
 
-/** Finishes the sign-in redirect if the URL carries the authorisation code (once, even in React StrictMode). */
-export function completeSignInIfReturning(): Promise<void> {
+// handle the callback once even when strict mode runs the effect twice
+export const completeSignInIfReturning = (): Promise<void> => {
   returning ??= (async () => {
-    const params = new URLSearchParams(window.location.search)
+    const params = new URLSearchParams(window.location.search);
     if (params.has('code') && params.has('state')) {
-      await userManager.signinRedirectCallback()
-      window.history.replaceState({}, '', '/')
+      await userManager.signinRedirectCallback();
+      window.history.replaceState({}, '', '/');
     }
-  })()
-  return returning
-}
+  })();
+  return returning;
+};

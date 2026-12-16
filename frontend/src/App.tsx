@@ -1,67 +1,62 @@
-import { useEffect, useState } from 'react'
-import { completeSignInIfReturning, userManager } from './auth/auth'
-import { getMe, type UserProfile } from './api/attendance'
-import AppChrome from './components/AppChrome'
-import { LoadingState, ProblemState } from './components/States'
-import { navigate, useRoute } from './hooks/useRoute'
-import MyAttendancePage from './pages/MyAttendancePage'
-import RegisterPage from './pages/RegisterPage'
-import SignInPage from './pages/SignInPage'
-import TutorPage from './pages/TutorPage'
+import { useEffect } from 'react';
+import Layout from './layout';
+import useRoute, { navigate } from './hooks/useRoute';
+import useSession from './hooks/useSession';
+import { LoadingState, ProblemState } from './components/common/states';
 
-type Session =
-  | { kind: 'loading' }
-  | { kind: 'signed-out'; problem?: string }
-  | { kind: 'signed-in'; me: UserProfile }
-  | { kind: 'no-access' }
-  | { kind: 'unavailable' }
+import SignIn from './pages/signIn';
+import Register from './pages/register';
+import MyAttendance from './pages/myAttendance';
+import Tutor from './pages/tutor';
 
-const titles = { '/register': 'Register attendance', '/attendance': 'My attendance', '/tutor': 'Attendance code', '/': 'Sign in' }
+const titles = {
+  '/register': 'Register attendance',
+  '/attendance': 'My attendance',
+  '/tutor': 'Attendance code',
+  '/': 'Sign in',
+};
 
 function App() {
-  const route = useRoute()
-  const [session, setSession] = useState<Session>({ kind: 'loading' })
+  const route = useRoute();
+  const session = useSession();
+  const roles = session.kind === 'signed-in' ? session.me.roles : [];
+  const role = roles.includes('Tutor') ? 'Tutor' : roles.includes('Student') ? 'Student' : null;
+
+  // redirect by role
+  useEffect(() => {
+    if (role === 'Tutor' && route !== '/tutor') navigate('/tutor', true);
+    if (role === 'Student' && route !== '/register' && route !== '/attendance') {
+      navigate('/register', true);
+    }
+  }, [role, route]);
 
   useEffect(() => {
-    completeSignInIfReturning()
-      .then(() => userManager.getUser())
-      .then(async (user) => {
-        if (!user) return setSession({ kind: 'signed-out' })
-        const me = await getMe()
-        if (me.status === 200 && me.data) setSession({ kind: 'signed-in', me: me.data })
-        else if (me.status === 401) setSession({ kind: 'signed-out' })
-        else if (me.status === 403) setSession({ kind: 'no-access' })
-        else setSession({ kind: 'unavailable' })
-      })
-      .catch(() => setSession({ kind: 'signed-out', problem: 'Sign-in did not finish. Try again.' }))
-  }, [])
+    document.title = `${session.kind === 'signed-in' ? titles[route] : 'Sign in'} - Attendance`;
+  }, [route, session.kind]);
 
-  const role = session.kind === 'signed-in'
-    ? (session.me.roles.includes('Tutor') ? 'Tutor' : session.me.roles.includes('Student') ? 'Student' : null)
-    : null
-  const home = role === 'Tutor' ? '/tutor' : '/register'
+  if (session.kind === 'loading') return <LoadingState title="Attendance" />;
+  if (session.kind === 'signed-out') return <SignIn problem={session.problem} />;
+  if (session.kind === 'unavailable') {
+    return (
+      <main id="main">
+        <ProblemState title="Attendance" kind="unavailable" onRetry={() => window.location.reload()} />
+      </main>
+    );
+  }
 
-  // Each role sees only its own routes.
-  useEffect(() => {
-    if (session.kind !== 'signed-in' || !role) return
-    const allowed = role === 'Tutor' ? route === '/tutor' : route === '/register' || route === '/attendance'
-    if (!allowed) navigate(home, true)
-  }, [session.kind, role, route, home])
-
-  useEffect(() => {
-    document.title = `${session.kind === 'signed-in' ? titles[route] : 'Sign in'} - Attendance`
-  }, [route, session.kind])
-
-  if (session.kind === 'loading') return <LoadingState title="Attendance" />
-  if (session.kind === 'signed-out') return <SignInPage problem={session.problem} />
-  if (session.kind === 'unavailable') return <main id="main"><ProblemState title="Attendance" kind="unavailable" onRetry={() => window.location.reload()} /></main>
-  if (session.kind === 'no-access' || !role) return <main id="main"><ProblemState title="Attendance" kind="no-access" /></main>
+  if (session.kind === 'no-access' || !role) {
+    return (
+      <main id="main">
+        <ProblemState title="Attendance" kind="no-access" />
+      </main>
+    );
+  }
 
   return (
-    <AppChrome me={session.me} role={role} route={route}>
-      {role === 'Tutor' ? <TutorPage /> : route === '/attendance' ? <MyAttendancePage /> : <RegisterPage />}
-    </AppChrome>
-  )
+    <Layout me={session.me} role={role} route={route}>
+      {role === 'Tutor' ? <Tutor /> : route === '/attendance' ? <MyAttendance /> : <Register />}
+    </Layout>
+  );
 }
 
-export default App
+export default App;

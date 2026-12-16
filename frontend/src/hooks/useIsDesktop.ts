@@ -1,14 +1,16 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react';
 
-// Same breakpoint as the CSS: the 1280px desktop frames from 768 CSS px, the 390px mobile frames below.
-const query = window.matchMedia('(min-width: 768px)')
+// matches the desktop breakpoint in the styles
+const query = window.matchMedia('(min-width: 768px)');
 
-export function useIsDesktop(): boolean {
+const useIsDesktop = () => {
   return useSyncExternalStore(
-    (onChange) => {
-      query.addEventListener('change', onChange)
-      return () => query.removeEventListener('change', onChange)
+    onChange => {
+      query.addEventListener('change', onChange);
+      return () => query.removeEventListener('change', onChange);
     },
-    () => query.matches,
-  )
-}
+    () => query.matches
+  );
+};
+
+export default useIsDesktop;

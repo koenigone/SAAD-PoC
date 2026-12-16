@@ -1,6 +1,6 @@
-import Dialog from './Dialog'
+import Dialog from './dialog';
 
-export type InfoTopic = 'signin-help' | 'accessibility' | 'manual'
+export type InfoTopic = 'signin-help' | 'accessibility' | 'manual';
 
 const topics: Record<InfoTopic, { title: string; text: string[] }> = {
   'signin-help': {
@@ -24,16 +24,24 @@ const topics: Record<InfoTopic, { title: string; text: string[] }> = {
       'They can record your attendance for you.',
     ],
   },
+};
+
+interface InfoDialogProps {
+  topic: InfoTopic | null;
+  onClose: () => void;
+  sheet: boolean;
 }
 
-/** Short information opened by the text links. They have no screen in Figma, so they reuse the help dialog. */
-function InfoDialog({ topic, onClose, sheet }: { topic: InfoTopic | null; onClose: () => void; sheet: boolean }) {
-  const content = topic ? topics[topic] : null
+const InfoDialog = ({ topic, onClose, sheet }: InfoDialogProps) => {
+  const content = topic ? topics[topic] : null;
+
   return (
     <Dialog title={content?.title ?? ''} open={!!topic} onClose={onClose} sheet={sheet}>
-      {content?.text.map((line) => <p key={line}>{line}</p>)}
+      {content?.text.map(line => (
+        <p key={line}>{line}</p>
+      ))}
     </Dialog>
-  )
-}
+  );
+};
 
-export default InfoDialog
+export default InfoDialog;

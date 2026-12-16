@@ -1,14 +1,20 @@
-import { Fragment } from 'react'
+import { Fragment } from 'react';
 
-/** "Lab - Group 2  |  09:00 to 10:00  |  Cantor 9220": the bars are visual only, screen readers hear commas. */
-function Meta({ parts }: { parts: string[] }) {
+interface MetaProps {
+  parts: string[];
+}
+
+const Meta = ({ parts }: MetaProps) => {
   return (
     <>
       {parts.filter(Boolean).map((part, i) => (
         <Fragment key={i}>
+          {/* screen readers use commas between the details */}
           {i > 0 && (
             <>
-              <span className="sep" aria-hidden="true">|</span>
+              <span className="sep" aria-hidden="true">
+                |
+              </span>
               <span className="visually-hidden">, </span>
             </>
           )}
@@ -16,7 +22,7 @@ function Meta({ parts }: { parts: string[] }) {
         </Fragment>
       ))}
     </>
-  )
-}
+  );
+};
 
-export default Meta
+export default Meta;

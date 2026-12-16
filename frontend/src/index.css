@@ -31,7 +31,7 @@ img {
   max-width: 100%;
 }
 
-/* Focus: the 3px #FFBF47 ring from Figma, with a dark outer ring so it also shows on light backgrounds. Never clipped. */
+/* use a dark outer ring to keep focus visible on light backgrounds */
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 0;
