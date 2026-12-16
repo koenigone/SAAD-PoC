@@ -21,7 +21,7 @@ Module references are one-way (no cycles): Academic Structure ← Identity & Acc
 
 ## Requirements
 
-- .NET SDK 10.0.301 (pinned in `global.json`)
+- .NET SDK 10.0.400 or later (pinned in `global.json` with `latestFeature`; the VS Code C# Dev Kit needs 10.0.400+)
 - Node.js 24 and npm 11
 - PostgreSQL 18 running locally on port 5432 (no Docker in the PoC)
 - Java 21 for Keycloak (`winget install Microsoft.OpenJDK.21`); Keycloak itself is downloaded by `scripts/setup-keycloak.ps1`
