@@ -1,10 +1,11 @@
 using AttendanceMonitoring.Attendance.Data;
 
-namespace AttendanceMonitoring.Attendance;
-
-/// <summary>Read-only access to attendance records for other modules, used by Analytics &amp; Reporting (Figure 5b).</summary>
-public interface IAttendanceQuery
+namespace AttendanceMonitoring.Attendance
 {
-    Task<IReadOnlyList<AttendanceRecord>> GetStudentRecords(
-        Guid studentId, IReadOnlyCollection<Guid> sessionIds, CancellationToken cancellationToken = default);
+    // read only access to attendance records for other modules, used by analytics and reporting (figure 5b)
+    public interface IAttendanceQuery
+    {
+        Task<IReadOnlyList<AttendanceRecord>> GetStudentRecords(
+            Guid studentId, IReadOnlyCollection<Guid> sessionIds, CancellationToken cancellationToken = default);
+    }
 }

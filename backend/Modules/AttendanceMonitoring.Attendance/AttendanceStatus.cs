@@ -1,12 +1,13 @@
-namespace AttendanceMonitoring.Attendance;
-
-/// <summary>The six statuses in Figure 5 (AttendanceStatus enum).</summary>
-public enum AttendanceStatus
+namespace AttendanceMonitoring.Attendance
 {
-    NotRecorded,
-    Present,
-    LateArrival,
-    LeftEarly,
-    AuthorisedAbsence,
-    Absent,
+    // the six statuses in figure 5 (AttendanceStatus enum)
+    public enum AttendanceStatus
+    {
+        NotRecorded,
+        Present,
+        LateArrival,
+        LeftEarly,
+        AuthorisedAbsence,
+        Absent
+    }
 }
