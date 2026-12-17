@@ -53,6 +53,8 @@ To stop everything, run `scripts\stop-poc.ps1`. To start again with fresh test d
 | e2000001 | Dr Sam Patel, tutor |
 | e2000002 | Lee Morgan, tutor with no classes |
 
+All the test accounts share one password, which is created on the first run. To find it, open `.tools\poc-secrets.json` and copy the `testUserPassword` value. The same file holds `keycloakAdminPassword`, for the Keycloak admin console at http://localhost:8180 (username `admin`).
+
 Use a private window to be signed in as a student and a tutor at the same time.
 
 ## Tests
