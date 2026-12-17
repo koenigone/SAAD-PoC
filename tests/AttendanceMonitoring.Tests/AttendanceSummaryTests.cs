@@ -50,12 +50,13 @@ public class AttendanceSummaryTests
     }
 
     [Fact]
-    public void With_nothing_counted_yet_the_student_is_compliant()
+    public void With_nothing_counted_yet_no_percentage_or_compliance_is_shown()
     {
         var summary = AnalyticsService.BuildSummary(Rows(NotRecorded));
 
         Assert.Equal(0, summary.Counted);
-        Assert.True(summary.IsCompliant);
+        Assert.Null(summary.Percentage);
+        Assert.Null(summary.IsCompliant);
     }
 
     private static List<SessionAttendanceRow> Rows(params AttendanceStatus[] statuses) =>

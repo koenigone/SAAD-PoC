@@ -30,7 +30,7 @@ const HelpDialog = ({ open, onClose, summary, sheet }: HelpDialogProps) => {
       </ul>
       <p className="dialog__example">
         Your figure: {summary.attended} attended out of{' '}
-        {plural(summary.counted, 'counted session', 'counted sessions')} = {summary.percentage}%
+        {plural(summary.counted, 'counted session', 'counted sessions')} = {summary.percentage === null ? 'not worked out yet' : `${summary.percentage}%`}
       </p>
     </Dialog>
   );

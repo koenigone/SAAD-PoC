@@ -40,6 +40,11 @@ public class MyAttendanceEndpointTests(PocApiFactory factory) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task A_module_the_student_is_not_on_gets_403() =>
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await factory.ClientFor(Users.Ben).GetAsync($"/me/modules/{Guid.NewGuid()}/attendance")).StatusCode);
+
+    [Fact]
     public async Task No_token_gets_401() =>
         Assert.Equal(HttpStatusCode.Unauthorized, (await factory.ClientFor(null).GetAsync(Url)).StatusCode);
 

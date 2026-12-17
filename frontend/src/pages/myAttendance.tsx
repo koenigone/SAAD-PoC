@@ -109,8 +109,8 @@ const MyAttendance = () => {
               <div
                 className="progress__fill"
                 style={{
-                  width: `${Math.min(100, summary.percentage)}%`,
-                  background: summary.isCompliant ? undefined : 'var(--color-danger)',
+                  width: `${Math.min(100, summary.percentage ?? 0)}%`,
+                  background: summary.isCompliant === false ? 'var(--color-danger)' : undefined,
                 }}
               />
             </div>

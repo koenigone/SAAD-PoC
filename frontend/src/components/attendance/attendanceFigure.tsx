@@ -6,6 +6,15 @@ interface AttendanceFigureProps {
 }
 
 const AttendanceFigure = ({ summary }: AttendanceFigureProps) => {
+  // UC003 AF2: nothing counted yet, so no percentage or compliance is invented
+  if (summary.percentage === null) {
+    return (
+      <div className="summary__figure">
+        <span className="summary__label">No sessions counted yet</span>
+      </div>
+    );
+  }
+
   return (
     <div className="summary__figure">
       <span className="summary__percent">{summary.percentage}%</span>

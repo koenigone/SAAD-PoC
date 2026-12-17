@@ -72,8 +72,8 @@ export interface AttendanceSummary {
   counted: number;
   authorisedAbsences: number;
   threshold: number;
-  percentage: number;
-  isCompliant: boolean;
+  percentage: number | null;
+  isCompliant: boolean | null;
 }
 
 export interface ModuleAttendanceView {

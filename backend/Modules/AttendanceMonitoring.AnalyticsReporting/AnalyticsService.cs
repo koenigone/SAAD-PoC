@@ -28,6 +28,10 @@ namespace AttendanceMonitoring.AnalyticsReporting
         {
             if (!await _access.CanViewAttendanceOf(userId, studentId, cancellationToken)) return null; // api answers 403
 
+            // UC003 EF1: a module the student is not enrolled on is outside their scope, so 403
+            var modules = await _academic.GetStudentModules(studentId, cancellationToken);
+            if (!modules.Any(m => m.Id == moduleOccurrenceId)) return null;
+
             var sessions = await _academic.GetHeldSessions(moduleOccurrenceId, cancellationToken);
             var records = await _attendance.GetStudentRecords(studentId, sessions.Select(s => s.Id).ToList(), cancellationToken);
             var statusBySession = records.ToDictionary(r => r.SessionId, r => r.Status);

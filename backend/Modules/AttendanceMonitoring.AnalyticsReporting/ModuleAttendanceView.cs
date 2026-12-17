@@ -12,10 +12,10 @@ namespace AttendanceMonitoring.AnalyticsReporting
     {
         public int Threshold { get; } = 75;
 
-        // whole percent, rounded down so that 74.9% is never shown as 75%
-        public int Percentage => Counted == 0 ? 100 : Attended * 100 / Counted;
+        // whole percent, rounded down so that 74.9% is never shown as 75%; null while nothing is counted (UC003 AF2)
+        public int? Percentage => Counted == 0 ? null : Attended * 100 / Counted;
 
-        // BR14: compliant at 75% or more, with nothing counted yet nothing has been missed
-        public bool IsCompliant => Attended * 100 >= Threshold * Counted;
+        // BR14: compliant at 75% or more; null while nothing is counted
+        public bool? IsCompliant => Counted == 0 ? null : Attended * 100 >= Threshold * Counted;
     }
 }
